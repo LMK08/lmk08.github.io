@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Player Tracking from Video — Lucas Kimball</title>
+  <meta name="description" content="An in-development computer-vision pipeline that turns ordinary match video into player tracking data and physical metrics for a Liga 3 club.">
+  <link rel="canonical" href="https://lmk08.github.io/work/tracking.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://lmk08.github.io/work/tracking.html">
+  <meta property="og:title" content="Player Tracking from Video — Lucas Kimball">
+  <meta property="og:description" content="An in-development computer-vision pipeline that turns ordinary match video into player tracking data and physical metrics for a Liga 3 club.">
+  <meta property="og:image" content="https://lmk08.github.io/assets/img/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lucas Kimball, soccer data scientist and Head of Data at Atlético Clube de Portugal">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Lucas Kimball</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#research" class="hide-sm">Research</a>
+      <a href="../index.html#projects" class="hide-sm">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../assets/Lucas_Kimball_CV.pdf" class="btn-sm">CV</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="cs-hero">
+    <div class="wrap">
+      <a class="back" href="../index.html#work">← All work</a>
+      <p class="kicker">Atlético CP · Computer vision</p>
+      <h1>Player tracking from match video</h1>
+      <p class="lede">Third-tier football doesn’t come with optical tracking. I built a pipeline that produces it
+        from the match video we already have, then turns positions into physical numbers. It’s still in
+        development, and recruitment is where it’s headed.</p>
+      <dl class="cs-meta">
+        <div><dt>Role</dt><dd>Designed and built the full pipeline</dd></div>
+        <div><dt>Input</dt><dd>Broadcast and club match video, 480p–1080p</dd></div>
+        <div><dt>Output</dt><dd>Player positions, speed, sprints, accelerations and distance</dd></div>
+        <div><dt>Stack</dt><dd>YOLOv8, ByteTrack, OpenCV, OSNet re-ID, Modal GPUs, Backblaze B2</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="wrap cs-body">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <a href="#why">Why</a>
+      <a href="#pipeline">The pipeline</a>
+      <a href="#hard">The hard parts</a>
+      <a href="#metrics">What comes out</a>
+      <a href="#engineering">How it’s run</a>
+    </nav>
+
+    <article class="article">
+      <h2 id="why">Why build it</h2>
+      <p>When you sign a player from a lower division or a smaller league, one of the first questions is
+        physical: can they cope with the speed and intensity of the step up? GPS vests only measure your own
+        squad, and tracking providers don’t cover Liga 3. Video, though, exists for almost every match.</p>
+      <p>So the goal was simple to say and hard to do. Take ordinary match footage, with all its varying
+        quality, camera positions and cuts to replays, and get reliable per-player speed, acceleration and
+        distance numbers out of it, cheaply enough to run across whole seasons.</p>
+
+      <h2 id="pipeline">The pipeline</h2>
+      <figure class="figure">
+        <div class="frame">
+          <svg viewBox="0 0 680 222" role="img" aria-label="Tracking pipeline" aria-describedby="pl-d">
+            <desc id="pl-d">Video is enhanced, players are detected with YOLOv8, tracked with ByteTrack, split into teams by kit colour, mapped onto the pitch via homography, identified by shirt number and appearance, cleaned, and converted to physical metrics.</desc>
+            <defs>
+              <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" class="d-ink3"/>
+              </marker>
+            </defs>
+            <g>
+              <rect class="d-box" x="0" y="8" width="120" height="78" rx="8"/>
+              <text class="d-label" x="12" y="28">01</text>
+              <text class="d-title" x="12" y="48">Enhance</text>
+              <text class="d-label" x="12" y="66">upscale and</text>
+              <text class="d-label" x="12" y="79">denoise video</text>
+
+              <rect class="d-box" x="140" y="8" width="120" height="78" rx="8"/>
+              <text class="d-label" x="152" y="28">02</text>
+              <text class="d-title" x="152" y="48">Detect</text>
+              <text class="d-label" x="152" y="66">YOLOv8: players</text>
+              <text class="d-label" x="152" y="79">and ball</text>
+
+              <rect class="d-box" x="280" y="8" width="120" height="78" rx="8"/>
+              <text class="d-label" x="292" y="28">03</text>
+              <text class="d-title" x="292" y="48">Track</text>
+              <text class="d-label" x="292" y="66">ByteTrack +</text>
+              <text class="d-label" x="292" y="79">Kalman filter</text>
+
+              <rect class="d-box" x="420" y="8" width="120" height="78" rx="8"/>
+              <text class="d-label" x="432" y="28">04</text>
+              <text class="d-title" x="432" y="48">Teams</text>
+              <text class="d-label" x="432" y="66">kit k-means</text>
+              <text class="d-label" x="432" y="79">+ time voting</text>
+
+              <rect class="d-box" x="560" y="8" width="120" height="78" rx="8"/>
+              <text class="d-label" x="572" y="28">05</text>
+              <text class="d-title" x="572" y="48">Calibrate</text>
+              <text class="d-label" x="572" y="66">homography to</text>
+              <text class="d-label" x="572" y="79">105×68 m pitch</text>
+            </g>
+            <g class="d-stroke" stroke-width="1.4">
+              <line x1="120" y1="47" x2="138" y2="47" marker-end="url(#ah)"/>
+              <line x1="260" y1="47" x2="278" y2="47" marker-end="url(#ah)"/>
+              <line x1="400" y1="47" x2="418" y2="47" marker-end="url(#ah)"/>
+              <line x1="540" y1="47" x2="558" y2="47" marker-end="url(#ah)"/>
+              <path d="M620 86 V108 H130 V126" fill="none" marker-end="url(#ah)"/>
+            </g>
+            <g>
+              <rect class="d-box" x="70" y="128" width="120" height="78" rx="8"/>
+              <text class="d-label" x="82" y="148">06</text>
+              <text class="d-title" x="82" y="168">Identify</text>
+              <text class="d-label" x="82" y="186">shirt numbers,</text>
+              <text class="d-label" x="82" y="199">re-ID, lineups</text>
+
+              <rect class="d-box" x="210" y="128" width="120" height="78" rx="8"/>
+              <text class="d-label" x="222" y="148">07</text>
+              <text class="d-title" x="222" y="168">Clean</text>
+              <text class="d-label" x="222" y="186">cut detection,</text>
+              <text class="d-label" x="222" y="199">track merging</text>
+
+              <rect class="d-box" x="350" y="128" width="120" height="78" rx="8"/>
+              <text class="d-label" x="362" y="148">08</text>
+              <text class="d-title" x="362" y="168">Measure</text>
+              <text class="d-label" x="362" y="186">speed, accel,</text>
+              <text class="d-label" x="362" y="199">distance</text>
+
+              <rect class="d-soft" x="490" y="128" width="120" height="78" rx="8"/>
+              <text class="d-label" x="502" y="148">09</text>
+              <text class="d-title" x="502" y="168">Export</text>
+              <text class="d-label" x="502" y="186">player metrics</text>
+              <text class="d-label" x="502" y="199">per match</text>
+            </g>
+            <g class="d-stroke" stroke-width="1.4">
+              <line x1="190" y1="167" x2="208" y2="167" marker-end="url(#ah)"/>
+              <line x1="330" y1="167" x2="348" y2="167" marker-end="url(#ah)"/>
+              <line x1="470" y1="167" x2="488" y2="167" marker-end="url(#ah)"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption><b>Figure 1.</b> From raw footage to per-player metrics. Each part was kept only if it paid for itself.</figcaption>
+      </figure>
+
+      <h2 id="hard">The hard parts</h2>
+      <h3>Broadcast footage is messy</h3>
+      <p>Liga 3 video ranges from decent HD to low-resolution feeds. Frames get adaptive
+        enhancement before detection, and the pipeline detects camera cuts so a replay or close-up doesn’t create
+        phantom movement. Tracks broken by a cut are merged back together, and very short fragments are pruned.</p>
+
+      <h3>Turning pixels into metres</h3>
+      <p>Speed is meaningless in pixels. Each stadium and camera set-up is calibrated by matching pitch landmarks,
+        and a homography then maps every player’s feet onto a real 105×68&nbsp;m pitch. With dozens of home grounds
+        across five seasons, calibration is organised per stadium-season rather than per match.</p>
+
+      <h3>Who is number 8?</h3>
+      <p>Physical metrics only help recruitment if they’re attached to the right player. Team assignment uses
+        kit-colour clustering in HSV space with voting over time, so one bad frame can’t flip a player’s team.
+        Individual identity combines shirt-number reading, appearance re-identification (OSNet) and the official
+        match lineups.</p>
+
+      <h3>Physically plausible numbers</h3>
+      <p>Trackers jump, and a single jump can turn into a fake 60&nbsp;km/h sprint. Positions are smoothed, and any
+        movement above 0.5&nbsp;m between frames (about 45&nbsp;km/h at 25&nbsp;fps) is treated as a tracking
+        error rather than a sprint.</p>
+
+      <h2 id="metrics">What comes out</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th>Definition</th></tr></thead>
+          <tbody>
+            <tr><td>Top speed</td><td>Maximum smoothed speed, km/h</td></tr>
+            <tr><td>Sprints</td><td>Efforts above <span class="mono">25 km/h</span> held for at least <span class="mono">1 s</span></td></tr>
+            <tr><td>High-intensity distance</td><td>Distance covered between <span class="mono">20</span> and <span class="mono">25 km/h</span></td></tr>
+            <tr><td>Accelerations / decelerations</td><td>Count and peak magnitude, m/s²</td></tr>
+            <tr><td>Distance by phase</td><td>Split into in-possession and out-of-possession, using the event data</td></tr>
+            <tr><td>Speed bands</td><td>Distance walking, jogging, at high intensity and sprinting</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These aren’t part of our recruitment process yet. We have no GPS or vendor tracking to check absolute speeds
+        against, so validating them is still an open job. The plan is to read them alongside event-data metrics:
+        a winger’s GPA profile shows what they do on the ball, and tracking would show whether they can repeat
+        the sprints at the next level up.</p>
+
+      <h2 id="engineering">How it’s run</h2>
+      <ul>
+        <li><strong>Local and cloud.</strong> Development runs on Apple Silicon; full-match batches run on
+          cloud GPUs (Modal), with footage and outputs stored in Backblaze B2.</li>
+        <li><strong>Measured choices.</strong> Detectors, camera tracking, kit classification and shirt-number
+          readers went through head-to-head bake-offs on our own footage before going in.</li>
+        <li><strong>Budget discipline.</strong> Cloud spend goes through a written decision log covering what each
+          stage buys, why it’s needed and its expected cost. A detailed issues register tracks known failure modes
+          and their fixes.</li>
+      </ul>
+
+      <div class="callout">
+        <p class="kicker">Not shown here</p>
+        <p>Annotated match footage belongs to the broadcasters and the club, so it isn’t published. I’m happy to talk through how it performs on a call.</p>
+      </div>
+
+      <div class="next">
+        <a href="gpa.html"><span class="k">Previous</span><span class="t">← Goal Probability Added</span></a>
+        <a href="recruitment.html" style="text-align:right"><span class="k">Next case study</span><span class="t">Comparing players across leagues →</span></a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap"><span>© 2026 Lucas Kimball</span><a href="mailto:lucaskimball98@gmail.com">lucaskimball98@gmail.com</a></div>
+</footer>
+</body>
+</html>

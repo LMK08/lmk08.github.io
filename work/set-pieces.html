@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set-Piece Playbook — Lucas Kimball</title>
+  <meta name="description" content="Turning 270,000+ corners, free kicks and throw-ins into six prescriptions for a coaching staff.">
+  <link rel="canonical" href="https://lmk08.github.io/work/set-pieces.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://lmk08.github.io/work/set-pieces.html">
+  <meta property="og:title" content="Set-Piece Playbook — Lucas Kimball">
+  <meta property="og:description" content="Turning 270,000+ corners, free kicks and throw-ins into six prescriptions for a coaching staff.">
+  <meta property="og:image" content="https://lmk08.github.io/assets/img/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lucas Kimball, soccer data scientist and Head of Data at Atlético Clube de Portugal">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Lucas Kimball</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#research" class="hide-sm">Research</a>
+      <a href="../index.html#projects" class="hide-sm">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../assets/Lucas_Kimball_CV.pdf" class="btn-sm">CV</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="cs-hero">
+    <div class="wrap">
+      <a class="back" href="../index.html#work">← All work</a>
+      <p class="kicker">Atlético CP · Tactical analysis</p>
+      <h1>A set-piece playbook for coaches</h1>
+      <p class="lede">Set-piece goals are designed, not improvised. I took the best-practice literature from the
+        top of the game, tested what our event data could measure across seven league-seasons, and turned the
+        result into six prescriptions a coaching staff can rehearse.</p>
+      <dl class="cs-meta">
+        <div><dt>Audience</dt><dd>Head coach and coaching staff</dd></div>
+        <div><dt>Data</dt><dd>28,302 corners · 95,484 free kicks · 148,376 throw-ins</dd></div>
+        <div><dt>Deliverables</dt><dd>Short playbook + 54-slide evidence deck</dd></div>
+        <div><dt>Methods</dt><dd>xG and goal rates by zone, delivery and outcome</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="wrap cs-body">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <a href="#approach">The approach</a>
+      <a href="#corners">Corners</a>
+      <a href="#freekicks">Free kicks</a>
+      <a href="#throws">Throw-ins</a>
+      <a href="#format">Format</a>
+    </nav>
+
+    <article class="article">
+      <h2 id="approach">The approach: literature, priced by our own data</h2>
+      <p>The ideas behind modern set pieces are public: load the six-yard box, screen the goalkeeper, use decoy
+        takers, hire a specialist coach. What a third-tier club doesn’t know is which of those ideas pay off <em>in
+        its own league</em>, with its own referees and opponents. So each prescription pairs what the elite game
+        does with what our data says it’s worth here.</p>
+      <p>Roughly one goal in eight in the leagues we studied comes from a corner and one in six from a free kick.
+        Those goals are cheap to chase: they need rehearsal and planning, not expensive players.</p>
+      <p>Four of the six prescriptions cover corners. Free kicks and throw-ins get one each.</p>
+
+      <h2 id="corners">Corners</h2>
+      <figure class="figure">
+        <div class="frame">
+          <svg viewBox="0 0 680 270" role="img" aria-label="Corner value by delivery, and the effect of the goalkeeper's touch" aria-describedby="cn-d">
+            <desc id="cn-d">Short corners average 0.020 xG, six-yard deliveries 0.032, central deliveries to the penalty-spot area 0.037. Six-yard deliveries score 1.1% of the time when the keeper touches first versus 3.5% when the keeper never touches the ball.</desc>
+            <text class="d-title" x="0" y="18">xG per corner, by delivery</text>
+            <text class="d-text" x="150" y="52" text-anchor="end">Short corner</text>
+            <rect class="d-ink3" x="160" y="38" width="216" height="20" rx="3"/>
+            <text class="d-num d-ink2" x="384" y="53">0.020</text>
+            <text class="d-text" x="150" y="82" text-anchor="end">Six-yard box</text>
+            <rect class="d-ink3" x="160" y="68" width="346" height="20" rx="3"/>
+            <text class="d-num d-ink2" x="514" y="83">0.032</text>
+            <text class="d-text" x="150" y="112" text-anchor="end">Penalty-spot area</text>
+            <rect class="d-accent" x="160" y="98" width="400" height="20" rx="3"/>
+            <text class="d-num d-ink" x="568" y="113">0.037</text>
+
+            <text class="d-title" x="0" y="168">Goal rate on six-yard deliveries</text>
+            <text class="d-text" x="150" y="202" text-anchor="end">Keeper touches first</text>
+            <rect class="d-warn" x="160" y="188" width="126" height="20" rx="3"/>
+            <text class="d-num d-ink2" x="294" y="203">1.1%</text>
+            <text class="d-text" x="150" y="232" text-anchor="end">Keeper never touches</text>
+            <rect class="d-accent" x="160" y="218" width="400" height="20" rx="3"/>
+            <text class="d-num d-ink" x="568" y="233">3.5%</text>
+            <line class="d-stroke" x1="160" x2="160" y1="30" y2="244" stroke-width="1"/>
+          </svg>
+        </div>
+        <figcaption><b>Figure 1.</b> League-wide, 28,302 corners. Six-yard balls score far less often when the keeper touches first, which is the case for a legal screen.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Load the six-yard box.</strong> Bodies at the goal mouth pin defenders and create scrambles. It’s
+          cheap, too: counters follow only 2.8% of corners.</li>
+        <li><strong>Aim for the penalty-spot area.</strong> It pays 0.037 xG per corner against 0.032 for the
+          six-yard ball, mostly because the ball <em>arrives</em>: 71% reach a teammate against 44%.</li>
+        <li><strong>Take fewer short corners.</strong> Improvised short corners are worth about half a direct
+          delivery (1.5% scored against 3.1%) and carry the same counter-attack risk. Short works only as a rehearsed routine.</li>
+        <li><strong>Pin the goalkeeper.</strong> Keeper claim rates vary 3.7× between teams, so delivery should be
+          adjusted to the opponent. A legal, static screen turns the six-yard ball into a second full-value target.
+          One local caution: Portuguese referees protect keepers more than English ones do, so we track the whistle
+          when a routine is introduced.</li>
+      </ul>
+
+      <h2 id="freekicks">Free kicks</h2>
+      <ul>
+        <li><strong>Central and inside 30 m: shoot.</strong> 14% score from inside 22 m and 4.6% from 22–30 m,
+          better than any alternative.</li>
+        <li><strong>Everywhere else, out to ~45 m: deliver into the box.</strong> A deep delivery beats
+          a short build-up at every distance, from 1.2× the xG at 30–36 m to 2.1× at 42–50 m, yet the league
+          builds short from 45% of deep free kicks. That’s the biggest value leak at any set piece.</li>
+        <li><strong>Use decoy takers.</strong> Elite teams put two players over the ball to freeze the wall and the keeper. Event data can’t
+          test this one, so it rests on the literature.</li>
+      </ul>
+
+      <h2 id="throws">Throw-ins</h2>
+      <ul>
+        <li><strong>Final third: go long, into the box.</strong> Long throws raise the shot rate by half (14.5% against
+          9.5%). A long throw into the box leads to a shot 18.3% of the time, and scores about a third as often as
+          a corner.</li>
+        <li><strong>Trust the goal rates over the model.</strong> Shots that follow throw-ins convert at 1.76× their
+          xG, so our own xG model undervalues them. Saying so openly matters as much as the finding.</li>
+        <li><strong>Mind the counter.</strong> Throw-ins are the only restart with real counter-attack risk (5.4%,
+          double that of corners), so two players always stay back.</li>
+        <li><strong>Everywhere else: fast, short, rehearsed.</strong> Short, quick throws keep the ball 91% of the time,
+          against about 80% for throws of 20 m or more. Outside the final third the job is keeping the ball, not distance.</li>
+      </ul>
+
+      <h2 id="format">Built for a coaching staff</h2>
+      <p>The playbook gives one prescription per page and ends with the whole plan on a single page. Each page leads
+        with the instruction, gives the elite-game rationale in a sentence or two, adds a single “our data” line with
+        the number that justifies it, and leaves space for video clips. The 54-slide deck behind it holds the full evidence for anyone who wants
+        to argue, which is exactly what a good coach should do.</p>
+      <div class="callout">
+        <p class="kicker">The point</p>
+        <p>The playbook’s argument is that much of the gap between teams at set pieces is habit, not talent. The same
+          coaches and players can improve by changing what they rehearse.</p>
+      </div>
+
+      <div class="next">
+        <a href="data-platform.html"><span class="k">Previous</span><span class="t">← The club’s data portal</span></a>
+        <a href="off-ball-defending.html" style="text-align:right"><span class="k">Next case study</span><span class="t">Off-ball defending (ASIS) →</span></a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap"><span>© 2026 Lucas Kimball</span><a href="mailto:lucaskimball98@gmail.com">lucaskimball98@gmail.com</a></div>
+</footer>
+</body>
+</html>

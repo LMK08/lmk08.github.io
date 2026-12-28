@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Off-Ball Defending Value — Lucas Kimball</title>
+  <meta name="description" content="A tracking-data model of how well defenders neutralise off-ball runs. Selected for the 2025 American Soccer Insights Summit.">
+  <link rel="canonical" href="https://lmk08.github.io/work/off-ball-defending.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://lmk08.github.io/work/off-ball-defending.html">
+  <meta property="og:title" content="Off-Ball Defending Value — Lucas Kimball">
+  <meta property="og:description" content="A tracking-data model of how well defenders neutralise off-ball runs. Selected for the 2025 American Soccer Insights Summit.">
+  <meta property="og:image" content="https://lmk08.github.io/assets/img/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lucas Kimball, soccer data scientist and Head of Data at Atlético Clube de Portugal">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Lucas Kimball</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#research" class="hide-sm">Research</a>
+      <a href="../index.html#projects" class="hide-sm">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../assets/Lucas_Kimball_CV.pdf" class="btn-sm">CV</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="cs-hero">
+    <div class="wrap">
+      <a class="back" href="../index.html#research">← All work</a>
+      <p class="kicker">Research · American Soccer Insights Summit 2025</p>
+      <h1>Off-Ball Defending Value</h1>
+      <p class="lede">Defensive stats count what happens near the ball: tackles, interceptions, duels. This
+        project measures something event data can’t see, which is how well a defender handles the runner they’re
+        responsible for.</p>
+      <dl class="cs-meta">
+        <div><dt>Role</dt><dd>Built the model · selected to present at ASIS 2025</dd></div>
+        <div><dt>Data</dt><dd>SkillCorner tracking (10 fps) + event data, NWSL &amp; WSL</dd></div>
+        <div><dt>Scale</dt><dd>17,684 runs · 264 matches · 2 seasons</dd></div>
+        <div><dt>Stack</dt><dd>Python, pandas, NumPy, parallel processing</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="wrap cs-body">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <a href="#problem">The problem</a>
+      <a href="#responsibility">Responsibility</a>
+      <a href="#metrics">Metrics</a>
+      <a href="#findings">Findings</a>
+      <a href="#limits">Limits &amp; next steps</a>
+    </nav>
+
+    <article class="article">
+      <h2 id="problem">The problem</h2>
+      <p>Picture a centre-back who tracks a run so well that the pass is never played. In event data that
+        moment doesn’t exist: no tackle, no interception, nothing to count. The best off-ball defending is
+        invisible by design, so defenders who are good at it get undervalued by the usual stats.</p>
+      <p>Tracking data changes that. With every player’s position ten times a second, and with each off-ball run
+        tagged by type, you can ask a better question: <strong>of the runs a defender was responsible for, how
+        often were they found, and how dangerous were they?</strong></p>
+
+      <h2 id="responsibility">Step one: who was responsible?</h2>
+      <p>Tracking data doesn’t say which defender should have picked up a runner, so the key piece of the project
+        was an engineered <strong>responsibility</strong> feature.</p>
+      <ol class="steps">
+        <li><strong>Align the run with the tracking frames</strong>Each run comes with a start and end frame. I
+          pulled the positions of every opposition defender for every frame in that window.</li>
+        <li><strong>Average the distance over the whole run</strong>For each defender I computed the mean
+          distance to the runner across the run, not just at the start or end. Snapshot distances flip back
+          and forth when paths cross; the average is much steadier.</li>
+        <li><strong>Assign the run to the closest defender on average</strong>That defender owns the run and
+          its outcome. I ran this across every match in parallel, then joined the result to the event data.</li>
+      </ol>
+      <div class="callout">
+        <p class="kicker">Why it matters</p>
+        <p>Once a run has an owner, every outcome (targeted, received, led to a shot, xThreat) becomes something
+          you can credit to, or charge against, a single defender.</p>
+      </div>
+
+      <h2 id="metrics">Step two: what counts as defending it well?</h2>
+      <p>For each defender I aggregated the runs they were responsible for and normalised everything per run, so
+        a busy defender isn’t penalised just for facing more traffic:</p>
+      <ul>
+        <li><strong>Target rate</strong>: share of their runs that the ball carrier tried to find.</li>
+        <li><strong>Completion rate</strong>: share of their runs where the runner actually received the ball, and how often in space.</li>
+        <li><strong>Average xThreat</strong>: how dangerous the runs they allowed were.</li>
+        <li><strong>Led to a shot or goal</strong>: the outcome end of the chain.</li>
+      </ul>
+      <p>For the defender profiles I focused on the five run types that attack the space around a back line:
+        runs ahead of the ball, in behind, overlaps, underlaps and cross-receiver runs. I excluded phases where
+        the defending team was sitting in a low block.</p>
+
+      <h2 id="findings">What the data shows</h2>
+      <p>First, not all runs are equal. The most common run, running ahead of the ball, carries less than
+        half the threat of a run in behind and about a fifth of the threat of a cross-receiver run.
+        So a raw count of runs a defender faced tells you very little; the mix of runs matters.</p>
+
+      <figure class="figure">
+        <div class="frame">
+<!--CHART:run_types-->
+<svg viewBox="0 0 680 420" role="img" aria-label="Off-ball run types: frequency vs. average threat" aria-describedby="d-4387749040"><desc id="d-4387749040">17,684 runs. Cross-receiver runs average about 0.11 xThreat, runs in behind about 0.05, runs ahead of the ball are the most common at about 7,100 but average about 0.02.</desc>
+<line class="d-rule" x1="60" x2="660" y1="368.0" y2="368.0" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="372.0" text-anchor="end">0.00</text>
+<line class="d-rule" x1="60" x2="660" y1="281.0" y2="281.0" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="285.0" text-anchor="end">0.03</text>
+<line class="d-rule" x1="60" x2="660" y1="194.0" y2="194.0" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="198.0" text-anchor="end">0.06</text>
+<line class="d-rule" x1="60" x2="660" y1="107.0" y2="107.0" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="111.0" text-anchor="end">0.09</text>
+<line class="d-rule" x1="60" x2="660" y1="20.0" y2="20.0" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="24.0" text-anchor="end">0.12</text>
+<text class="d-label" x="60.0" y="386" text-anchor="middle">0</text>
+<text class="d-label" x="217.9" y="386" text-anchor="middle">2,000</text>
+<text class="d-label" x="375.8" y="386" text-anchor="middle">4,000</text>
+<text class="d-label" x="533.7" y="386" text-anchor="middle">6,000</text>
+<line class="d-stroke" x1="60" x2="660" y1="368.0" y2="368.0" stroke-width="1"/>
+<text class="d-text" x="360.0" y="412" text-anchor="middle">Number of runs</text>
+<text class="d-text" transform="translate(14 194.0) rotate(-90)" text-anchor="middle">Average xThreat per run</text>
+<path class="d-stroke" d="M88.8 309.9 L296.7 265.4" stroke-width=".8" opacity=".55"/>
+<text class="d-text" x="304.7" y="269.4">Underlap</text>
+<path class="d-stroke" d="M101.2 315.9 L296.7 280.4" stroke-width=".8" opacity=".55"/>
+<text class="d-text" x="304.7" y="284.4">Overlap</text>
+<path class="d-stroke" d="M109.5 339.6 L296.7 295.4" stroke-width=".8" opacity=".55"/>
+<text class="d-text" x="304.7" y="299.4">Pulling half-space</text>
+<path class="d-stroke" d="M164.1 354.5 L296.7 310.4" stroke-width=".8" opacity=".55"/>
+<text class="d-text" x="304.7" y="314.4">Pulling wide</text>
+<path class="d-stroke" d="M118.0 356.6 L296.7 325.4" stroke-width=".8" opacity=".55"/>
+<text class="d-text" x="304.7" y="329.4">Coming short</text>
+<path class="d-stroke" d="M82.7 360.4 L296.7 340.4" stroke-width=".8" opacity=".55"/>
+<text class="d-text" x="304.7" y="344.4">Dropping off</text>
+<circle class="d-accent" cx="249.1" cy="223.4" r="6.5"/>
+<text class="d-title" x="259.1" y="227.4" text-anchor="start">In behind</text>
+<circle class="d-ink3" cx="113.0" cy="356.6" r="4.5"/>
+<circle class="d-accent" cx="279.8" cy="46.5" r="6.5"/>
+<text class="d-title" x="289.8" y="50.5" text-anchor="start">Cross receiver</text>
+<circle class="d-ink3" cx="77.7" cy="360.4" r="4.5"/>
+<circle class="d-ink3" cx="96.2" cy="315.9" r="4.5"/>
+<circle class="d-ink3" cx="104.5" cy="339.6" r="4.5"/>
+<circle class="d-ink3" cx="159.1" cy="354.5" r="4.5"/>
+<circle class="d-accent" cx="624.0" cy="302.6" r="6.5"/>
+<text class="d-title" x="614.0" y="290.6" text-anchor="end">Run ahead of the ball</text>
+<circle class="d-ink3" cx="208.9" cy="302.3" r="4.5"/>
+<text class="d-text" x="208.9" y="290.3" text-anchor="middle">Support</text>
+<circle class="d-ink3" cx="83.8" cy="309.9" r="4.5"/>
+</svg>
+<!--/CHART:run_types-->
+        </div>
+        <figcaption><b>Figure 1.</b> Every run matched to a responsible defender (n = 17,684), grouped by run type.
+          The most common run is far from the most dangerous.</figcaption>
+      </figure>
+
+      <p>Second, defenders differ, but the numbers are noisy. Among the 143 defenders who were responsible for at least 50 runs, the share
+        of runs that got targeted ranges from roughly 23% to 52%. Average threat conceded per run varies threefold. Those
+        differences are larger than chance alone would produce, but much of the spread is sample size, so I’d use this to
+        decide who to watch on video, not to rank players.</p>
+
+      <figure class="figure">
+        <div class="frame">
+<!--CHART:defenders-->
+<svg viewBox="0 0 680 400" role="img" aria-label="Defenders profiled by how often the runs they were responsible for were found, and how dangerous they were" aria-describedby="d-4500418192"><desc id="d-4500418192">143 defenders with at least 50 runs. Dashed lines mark the medians. Players are unlabelled.</desc>
+<line class="d-rule" x1="60" x2="660" y1="313.1" y2="313.1" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="317.1" text-anchor="end">0.02</text>
+<line class="d-rule" x1="60" x2="660" y1="243.3" y2="243.3" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="247.3" text-anchor="end">0.03</text>
+<line class="d-rule" x1="60" x2="660" y1="173.5" y2="173.5" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="177.5" text-anchor="end">0.04</text>
+<line class="d-rule" x1="60" x2="660" y1="103.7" y2="103.7" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="107.7" text-anchor="end">0.05</text>
+<line class="d-rule" x1="60" x2="660" y1="34.0" y2="34.0" stroke-width="1" opacity=".7"/>
+<text class="d-label" x="52" y="38.0" text-anchor="end">0.06</text>
+<text class="d-label" x="60.0" y="366" text-anchor="middle">20%</text>
+<text class="d-label" x="148.2" y="366" text-anchor="middle">25%</text>
+<text class="d-label" x="236.5" y="366" text-anchor="middle">30%</text>
+<text class="d-label" x="324.7" y="366" text-anchor="middle">35%</text>
+<text class="d-label" x="412.9" y="366" text-anchor="middle">40%</text>
+<text class="d-label" x="501.2" y="366" text-anchor="middle">45%</text>
+<text class="d-label" x="589.4" y="366" text-anchor="middle">50%</text>
+<line class="d-stroke" x1="60" x2="660" y1="348.0" y2="348.0" stroke-width="1"/>
+<text class="d-text" x="360.0" y="392" text-anchor="middle">Share of their runs that were targeted by a pass</text>
+<text class="d-text" transform="translate(14 184.0) rotate(-90)" text-anchor="middle">Average xThreat conceded per run</text>
+<line class="d-stroke" x1="367.3" x2="367.3" y1="20" y2="348" stroke-dasharray="3 4" opacity=".6"/>
+<line class="d-stroke" x1="60" x2="660" y1="184.6" y2="184.6" stroke-dasharray="3 4" opacity=".6"/>
+<circle class="d-accent" cx="204.8" cy="72.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="319.8" cy="154.8" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="182.2" cy="261.7" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="383.5" cy="86.4" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="470.9" cy="96.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="488.2" cy="175.9" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="241.4" cy="64.9" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="335.2" cy="195.2" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="108.1" cy="185.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="190.9" cy="146.8" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="310.8" cy="79.2" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="241.8" cy="166.4" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="328.7" cy="160.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="232.7" cy="147.7" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="259.7" cy="158.1" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="233.0" cy="116.3" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="386.5" cy="112.4" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="270.3" cy="49.8" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="432.7" cy="142.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="322.7" cy="119.8" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="254.7" cy="120.8" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="301.5" cy="184.6" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="548.1" cy="169.0" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="498.7" cy="163.2" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="385.8" cy="48.3" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="374.8" cy="128.2" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="472.5" cy="88.3" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="589.4" cy="253.2" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="539.5" cy="266.3" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="552.6" cy="171.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="399.1" cy="118.1" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="470.9" cy="172.1" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="429.0" cy="152.8" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="254.7" cy="131.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="213.9" cy="82.6" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="416.0" cy="110.7" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="366.2" cy="135.6" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="185.6" cy="51.6" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="289.7" cy="60.3" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="469.6" cy="163.8" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="259.9" cy="138.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="393.3" cy="75.1" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="367.3" cy="80.9" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="353.5" cy="157.9" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="162.5" cy="55.0" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="355.3" cy="122.2" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="295.3" cy="211.1" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="291.6" cy="214.6" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="284.9" cy="113.7" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="257.6" cy="106.3" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="359.8" cy="209.8" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="276.3" cy="121.4" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="416.0" cy="140.7" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="216.5" cy="134.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="467.2" cy="60.3" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="357.7" cy="189.7" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="314.9" cy="158.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="396.6" cy="139.9" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="312.1" cy="115.2" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="432.3" cy="87.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="300.8" cy="252.6" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="393.3" cy="78.5" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="236.5" cy="102.7" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="392.2" cy="136.2" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="399.1" cy="182.1" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="273.1" cy="107.3" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="202.8" cy="77.2" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="375.5" cy="187.7" r="4" opacity="0.8"/>
+<circle class="d-accent" cx="472.9" cy="198.8" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="433.0" cy="188.7" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="494.9" cy="209.7" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="355.6" cy="309.3" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="272.8" cy="265.0" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="452.2" cy="260.0" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="295.3" cy="126.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="172.7" cy="223.2" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="563.5" cy="267.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="288.4" cy="175.3" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="380.7" cy="251.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="546.0" cy="122.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="354.9" cy="226.6" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="521.5" cy="182.0" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="574.9" cy="265.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="271.8" cy="180.7" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="383.4" cy="274.0" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="259.9" cy="229.9" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="322.9" cy="315.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="284.0" cy="206.8" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="537.5" cy="271.2" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="332.9" cy="268.6" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="483.5" cy="162.3" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="368.8" cy="198.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="374.2" cy="318.0" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="134.9" cy="303.8" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="381.5" cy="206.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="453.7" cy="213.0" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="312.7" cy="259.7" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="412.9" cy="91.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="477.1" cy="243.1" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="303.1" cy="167.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="391.6" cy="248.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="272.8" cy="230.7" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="328.4" cy="254.2" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="589.4" cy="281.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="548.9" cy="247.9" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="419.7" cy="285.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="375.5" cy="214.3" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="383.9" cy="220.0" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="203.4" cy="123.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="408.4" cy="146.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="387.7" cy="263.2" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="401.0" cy="223.1" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="412.9" cy="300.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="433.0" cy="311.3" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="452.7" cy="237.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="256.1" cy="179.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="211.3" cy="244.3" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="351.3" cy="253.9" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="407.1" cy="241.2" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="351.3" cy="205.9" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="376.4" cy="247.2" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="315.6" cy="157.9" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="282.2" cy="313.6" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="394.6" cy="289.7" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="489.7" cy="230.3" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="418.4" cy="306.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="347.8" cy="214.9" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="502.1" cy="236.1" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="186.8" cy="83.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="498.9" cy="168.6" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="477.8" cy="268.6" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="270.5" cy="282.3" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="295.3" cy="223.7" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="348.8" cy="225.2" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="566.5" cy="235.4" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="388.2" cy="248.8" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="487.9" cy="277.8" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="359.9" cy="186.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="366.1" cy="289.1" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="375.5" cy="302.2" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="423.3" cy="200.5" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="622.1" cy="231.8" r="4" opacity="0.8"/>
+<circle class="d-warn" cx="221.8" cy="169.4" r="4" opacity="0.8"/>
+<rect class="d-surface" x="460" y="296" width="196" height="44" rx="4" opacity=".92"/>
+<circle class="d-accent" cx="470" cy="310" r="4.5"/>
+<text class="d-text" x="480" y="314">Centre-backs (69)</text>
+<circle class="d-warn" cx="470" cy="328" r="4.5"/>
+<text class="d-text" x="480" y="332">Full-backs & wing-backs (74)</text>
+</svg>
+<!--/CHART:defenders-->
+        </div>
+        <figcaption><b>Figure 2.</b> Each dot is a defender (unlabelled here), measured on every run type and phase of play. Dashed lines mark the medians. Bottom-left is where you want to be:
+          the runs they own are rarely found and carry less threat.</figcaption>
+      </figure>
+
+      <p>For the talk I turned this into per-player profiles. Each one shows a defender’s threat distribution by
+        run type against league percentiles, so a scout can see whether someone struggles with runs in behind
+        and copes fine with overlaps, or the reverse.</p>
+
+      <h2 id="limits">Limits and next steps</h2>
+      <ul>
+        <li><strong>Reliability.</strong> With about 100 runs per defender, the ratings are only partly repeatable. Between
+          random halves of a defender’s matches, average threat correlates at 0.45 overall but only 0.13 among centre-backs
+          and 0.25 among full-backs. Target rate manages 0.17. More matches would help.</li>
+        <li><strong>Zonal handoffs.</strong> Closest-on-average is a good default, but in a zonal system a run can
+          rightly pass from one defender to another. Splitting responsibility into time segments would handle that.</li>
+        <li><strong>Deterrence.</strong> A defender whose positioning stops a run from ever starting gets no
+          credit. You’d need a model of runs that <em>could</em> have happened to measure it.</li>
+        <li><strong>Expected baselines.</strong> The next step is a model of how likely each run is to be found given its
+          geometry, so defenders are judged against what was expected rather than against the raw average.</li>
+      </ul>
+
+      <div class="next">
+        <a href="../index.html#research"><span class="k">Back</span><span class="t">All work</span></a>
+        <a href="gpa.html" style="text-align:right"><span class="k">Next case study</span><span class="t">Goal Probability Added →</span></a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap"><span>© 2026 Lucas Kimball</span><a href="mailto:lucaskimball98@gmail.com">lucaskimball98@gmail.com</a></div>
+</footer>
+</body>
+</html>

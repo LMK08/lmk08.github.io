@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Club Data Platform — Lucas Kimball</title>
+  <meta name="description" content="The data pipeline, automated model refreshes and internal web portal behind Atlético CP's analysis.">
+  <link rel="canonical" href="https://lmk08.github.io/work/data-platform.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://lmk08.github.io/work/data-platform.html">
+  <meta property="og:title" content="Club Data Platform — Lucas Kimball">
+  <meta property="og:description" content="The data pipeline, automated model refreshes and internal web portal behind Atlético CP's analysis.">
+  <meta property="og:image" content="https://lmk08.github.io/assets/img/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lucas Kimball, soccer data scientist and Head of Data at Atlético Clube de Portugal">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Lucas Kimball</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#research" class="hide-sm">Research</a>
+      <a href="../index.html#projects" class="hide-sm">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../assets/Lucas_Kimball_CV.pdf" class="btn-sm">CV</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="cs-hero">
+    <div class="wrap">
+      <a class="back" href="../index.html#work">← All work</a>
+      <p class="kicker">Atlético CP · Data engineering &amp; delivery</p>
+      <h1>The club’s data portal</h1>
+      <p class="lede">Models only matter if the people making decisions actually use them. I built the pipeline
+        and the internal web app that put the club’s numbers in front of its decision-makers,
+        refreshed automatically after every round of matches.</p>
+      <dl class="cs-meta">
+        <div><dt>Role</dt><dd>Designed and built the pipeline, models, app and automation</dd></div>
+        <div><dt>Data</dt><dd>Live: every round of Liga 3 &amp; the Campeonato de Portugal · Archive: ~12,000 matches</dd></div>
+        <div><dt>Output</dt><dd>Internal web app · match, opponent and player PDFs</dd></div>
+        <div><dt>Stack</dt><dd>Python, DuckDB, Parquet, Streamlit, Plotly, GitHub Actions</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="wrap cs-body">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <a href="#architecture">Architecture</a>
+      <a href="#ingest">Ingestion</a>
+      <a href="#portal">The portal</a>
+      <a href="#automation">Automation</a>
+      <a href="#reports">Reports</a>
+      <a href="#walkthrough">See it live</a>
+    </nav>
+
+    <article class="article">
+      <h2 id="architecture">Architecture</h2>
+      <p>Before this, getting data meant asking the data person. Now one scheduled
+        pipeline runs from source to screen, and the same numbers show up in the app, its PDFs and the recruitment tools.</p>
+
+      <figure class="figure">
+        <div class="frame">
+          <svg viewBox="0 0 680 364" role="img" aria-label="Platform architecture" aria-describedby="ar-d">
+            <desc id="ar-d">Main flow: a scheduled refresh pulls match events from Wyscout and public league ratings, and saves the events in one shared Parquet file. Five models run on that data: GPA possession value, player ratings and projection, similar-player search, Dixon–Coles with a season simulation, and player value with fee ranges, which also uses past transfer fees. Their outputs feed the club data portal, which also reads the shared data directly and produces the match, opponent and player PDFs. Separate from the live system: video tracking, in development and not connected to the portal, and a DuckDB research archive of about 12,000 matches filled by a bulk loader.</desc>
+            <defs>
+              <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L10 5 L0 10 z" class="d-ink3"/>
+              </marker>
+            </defs>
+            <text class="d-label" x="0" y="14">SOURCES</text>
+            <text class="d-label" x="140" y="14">REFRESH &amp; STORE</text>
+            <text class="d-label" x="314" y="14">MODELS</text>
+            <text class="d-label" x="536" y="14">DELIVERY</text>
+
+            <rect class="d-box" x="1" y="28" width="122" height="52" rx="8"/>
+            <text class="d-title" x="12" y="51">Wyscout API</text>
+            <text class="d-label" x="12" y="68">match events</text>
+            <rect class="d-box" x="1" y="94" width="122" height="52" rx="8"/>
+            <text class="d-title" x="12" y="117">League ratings</text>
+            <text class="d-label" x="12" y="134">public ranking</text>
+            <rect class="d-box" x="1" y="177" width="122" height="52" rx="8"/>
+            <text class="d-title" x="12" y="200">Transfer fees</text>
+            <text class="d-label" x="12" y="217">past sales</text>
+
+            <rect class="d-surface2" x="140" y="28" width="150" height="118" rx="8"/>
+            <text class="d-title" x="152" y="52">Scheduled refresh</text>
+            <text class="d-label" x="152" y="69">pulls new matches</text>
+            <text class="d-title" x="152" y="114">Shared events file</text>
+            <text class="d-label" x="152" y="131">one Parquet store</text>
+
+            <rect class="d-surface2" x="314" y="50" width="198" height="174" rx="8"/>
+            <rect class="d-box" x="322" y="58" width="182" height="26" rx="6"/>
+            <text class="d-text" x="332" y="75">GPA possession value</text>
+            <rect class="d-box" x="322" y="91" width="182" height="26" rx="6"/>
+            <text class="d-text" x="332" y="108">Player ratings + projection</text>
+            <rect class="d-box" x="322" y="124" width="182" height="26" rx="6"/>
+            <text class="d-text" x="332" y="141">Similar-player search</text>
+            <rect class="d-box" x="322" y="157" width="182" height="26" rx="6"/>
+            <text class="d-text" x="332" y="174">Dixon–Coles + season sim</text>
+            <rect class="d-box" x="322" y="190" width="182" height="26" rx="6"/>
+            <text class="d-text" x="332" y="207">Player value + fee ranges</text>
+
+            <rect class="d-soft" x="536" y="28" width="144" height="100" rx="8"/>
+            <text class="d-title" x="548" y="54">Club data portal</text>
+            <text class="d-label" x="548" y="72">internal web app</text>
+            <text class="d-label" x="548" y="92">team, opposition,</text>
+            <text class="d-label" x="548" y="107">player, scouting</text>
+            <rect class="d-soft" x="536" y="154" width="144" height="70" rx="8"/>
+            <text class="d-title" x="548" y="178">PDF reports</text>
+            <text class="d-label" x="548" y="196">match, opponent,</text>
+            <text class="d-label" x="548" y="211">player</text>
+
+            <g class="d-stroke" stroke-width="1.3">
+              <line x1="123" y1="54" x2="138" y2="54" marker-end="url(#a3)"/>
+              <line x1="123" y1="120" x2="138" y2="82" marker-end="url(#a3)"/>
+              <line x1="123" y1="203" x2="312" y2="203" marker-end="url(#a3)"/>
+              <line x1="215" y1="77" x2="215" y2="98" marker-end="url(#a3)"/>
+              <line x1="290" y1="116" x2="312" y2="116" marker-end="url(#a3)"/>
+              <line x1="290" y1="39" x2="534" y2="39" marker-end="url(#a3)"/>
+              <line x1="512" y1="100" x2="534" y2="100" marker-end="url(#a3)"/>
+              <line x1="608" y1="128" x2="608" y2="152" marker-end="url(#a3)"/>
+            </g>
+            <text class="d-label" x="0" y="250">AFTER EACH ROUND: REFRESH → RE-RUN MODELS → TEST → REDEPLOY</text>
+
+            <line class="d-rule" x1="0" y1="268" x2="680" y2="268"/>
+            <text class="d-label" x="0" y="291">SEPARATE FROM THE LIVE SYSTEM</text>
+            <rect class="d-box" x="1" y="304" width="122" height="52" rx="8"/>
+            <text class="d-title" x="12" y="327">Match video</text>
+            <text class="d-label" x="12" y="344">full matches</text>
+            <rect class="d-box" x="140" y="304" width="150" height="52" rx="8" stroke-dasharray="4 4"/>
+            <text class="d-title" x="152" y="327">Video tracking</text>
+            <text class="d-label" x="152" y="344">in development</text>
+            <rect class="d-box" x="314" y="304" width="134" height="52" rx="8"/>
+            <text class="d-title" x="326" y="327">Bulk loader</text>
+            <text class="d-label" x="326" y="344">full history</text>
+            <rect class="d-box" x="472" y="304" width="207" height="52" rx="8"/>
+            <text class="d-title" x="484" y="327">Research archive</text>
+            <text class="d-label" x="484" y="344">DuckDB, ~12,000 matches</text>
+            <g class="d-stroke" stroke-width="1.3">
+              <line x1="123" y1="330" x2="138" y2="330" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+              <line x1="448" y1="330" x2="470" y2="330" marker-end="url(#a3)"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption><b>Figure 1.</b> The live system runs along the top: one shared events file feeds the models and the portal. Tracking and the research archive sit apart from it.</figcaption>
+      </figure>
+
+      <h2 id="ingest">Ingestion: live data and a research archive</h2>
+      <p>The live system keeps things simple. Each refresh pulls the new matches into one shared Parquet file, and the
+        models and the portal both work from it, so their numbers stay in step.</p>
+      <p>Alongside it I built a research archive. Its bulk loader pulls everything our Wyscout licence covers for both divisions, including matches, events,
+        formations, team and player stats, standings, careers and transfers:</p>
+      <div class="numbers">
+        <div><div class="n">~12,000</div><div class="l">matches: Liga 3 (5 seasons, plus the current one) + Campeonato (10 seasons)</div></div>
+        <div><div class="n">~70k</div><div class="l">API calls for a full fresh pull (estimate)</div></div>
+        <div><div class="n">2–3 h</div><div class="l">at 6 concurrent workers (estimate)</div></div>
+      </div>
+      <p>Raw responses land as Hive-partitioned Parquet, and a DuckDB catalogue exposes every entity as a SQL view.
+        Any question about the history of either league becomes a SQL query, without touching the live system.</p>
+
+      <h2 id="portal">The portal</h2>
+      <p>An internal Streamlit app, organised around the questions different people at the club actually ask:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Section</th><th>What it answers</th></tr></thead>
+          <tbody>
+            <tr><td>Club</td><td>Where are we? League position, form, promotion odds, team radars, shot maps, passing networks, set-piece profile.</td></tr>
+            <tr><td>Opposition</td><td>Who’s next? Projected XI, strengths and weaknesses, set pieces, plus a scoreline forecast and a downloadable PDF dossier.</td></tr>
+            <tr><td>Players</td><td>How good is this player, really? Role-specific one-page profiles, radar comparisons, leaderboards with bulk export.</td></tr>
+            <tr><td>Recruitment</td><td>Who could replace them? Similar-player search, shadow-squad builder, projected value with fee ranges.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two details matter more than they look. Every page shows a <strong>data-freshness stamp</strong>, so no one
+        presents last week’s numbers by mistake. And ratings built on few minutes are pulled
+        towards a cautious baseline, so one good fortnight can’t put a player at the top of a leaderboard.</p>
+
+      <h2 id="automation">Automation</h2>
+      <ul>
+        <li><strong>Scheduled refresh.</strong> GitHub Actions run after each round. Liga 3 refreshes early on Sunday and Monday, and the
+          Campeonato on Wednesday and Thursday. Each run pulls new matches, refits the team-strength model, re-simulates
+          the season and redeploys the app.</li>
+        <li><strong>Engine rebuild.</strong> A chained workflow then reruns the GPA pipeline, the player ratings and
+          value model, rebuilds the fee ranges and pre-warms caches so the app stays fast for match-day use.</li>
+        <li><strong>Tests before release.</strong> Automated checks run before each redeploy. For example, no rating may
+          depend on a later season, and every page has to load.</li>
+        <li><strong>Versioned caches.</strong> Bumping a cache version invalidates stale artefacts on boot, so a
+          model change can’t silently mix with old numbers.</li>
+      </ul>
+
+      <h2 id="reports">Reports</h2>
+      <p>Not everyone wants a web app. The portal exports PDFs for staff who prefer a document: match reports,
+        opposition dossiers and one-page player profiles. Before it had those, I produced shot maps, set-piece
+        reports and league-wide long-throw reports from a separate notebook, more than 250 PDFs in the first half
+        of the 2025/26 season.</p>
+
+      <div class="callout" id="walkthrough">
+        <p class="kicker">Want to see it?</p>
+        <p>The portal is private because it holds the club’s internal analysis and licensed data. I can show how it works
+          on a video call, using views the club is happy to share. <a href="mailto:lucaskimball98@gmail.com?subject=Atl%C3%A9tico%20data%20portal%3A%20walkthrough%20request">Email me</a>
+          with your name, your organisation and what you’d like to see.</p>
+      </div>
+
+      <div class="next">
+        <a href="recruitment.html"><span class="k">Previous</span><span class="t">← Recruitment models</span></a>
+        <a href="set-pieces.html" style="text-align:right"><span class="k">Next case study</span><span class="t">Set-piece playbook →</span></a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap"><span>© 2026 Lucas Kimball</span><a href="mailto:lucaskimball98@gmail.com">lucaskimball98@gmail.com</a></div>
+</footer>
+</body>
+</html>
