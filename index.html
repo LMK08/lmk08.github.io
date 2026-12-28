@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lucas Kimball — Soccer Data Scientist</title>
-  <meta name="description" content="Lucas Kimball, Head of Data at Atlético Clube de Portugal. Possession-value modelling, computer-vision player tracking, recruitment tools and club data platforms.">
+  <title>Lucas Kimball | Soccer Data Scientist</title>
+  <meta name="description" content="Lucas Kimball, Head of Data at Atlético Clube de Portugal. Possession value modeling, player tracking, recruitment tools and club data work.">
   <link rel="canonical" href="https://lmk08.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lmk08.github.io/">
-  <meta property="og:title" content="Lucas Kimball — Soccer Data Scientist">
-  <meta property="og:description" content="Head of Data at Atlético Clube de Portugal. I build the models and tools a club uses to recruit and prepare.">
+  <meta property="og:title" content="Lucas Kimball | Soccer Data Scientist">
+  <meta property="og:description" content="Head of Data at Atlético Clube de Portugal. I build the models and data tools our club uses for recruitment and match prep.">
   <meta property="og:image" content="https://lmk08.github.io/assets/img/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -40,16 +40,12 @@
 
 <main id="top">
 
-  <!-- ============ HERO ============ -->
+  <!-- Hero -->
   <section class="hero">
     <div class="wrap">
       <p class="kicker">Soccer Data Scientist · Lisbon &amp; Brooklyn</p>
       <h1>Lucas Kimball</h1>
-      <p class="lede">
-        Head of Data at <strong>Atlético Clube de Portugal</strong>. I built the club’s data function from
-        scratch: the pipeline, the models, and the tools the Sporting Director and Head Scout use to
-        recruit players and prepare for matches.
-      </p>
+      <p class="lede">I'm Head of Data at <strong>Atlético Clube de Portugal</strong>. I was the club's first data hire, and since 2024 I've built the pipeline, the models and the tools our Sporting Director and Head Scout use for recruitment and match prep.</p>
       <div class="hero-actions">
         <a class="btn primary" href="mailto:lucaskimball98@gmail.com">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
@@ -73,22 +69,20 @@
 
   <div class="wrap">
     <div class="stats" role="list">
-      <div class="stat" role="listitem"><div class="n">4.4M</div><div class="l">match events valued by my possession-value model</div></div>
-      <div class="stat" role="listitem"><div class="n">9-stage</div><div class="l">computer-vision pipeline in development, turning match video into player tracking data</div></div>
-      <div class="stat" role="listitem"><div class="n">30+</div><div class="l">leagues in 20+ countries charted by our scouting pipeline</div></div>
-      <div class="stat" role="listitem"><div class="n">ASIS ’25</div><div class="l">selected to present at the American Soccer Insights Summit</div></div>
+      <div class="stat" role="listitem"><div class="n">4.4M</div><div class="l">match events valued by my possession value model</div></div>
+      <div class="stat" role="listitem"><div class="n">9-stage</div><div class="l">computer vision pipeline for player tracking, still in development</div></div>
+      <div class="stat" role="listitem"><div class="n">30+</div><div class="l">leagues in 20+ countries charted with our scouting pipeline</div></div>
+      <div class="stat" role="listitem"><div class="n">ASIS '25</div><div class="l">selected to present at the American Soccer Insights Summit</div></div>
     </div>
   </div>
 
-  <!-- ============ ATLÉTICO WORK ============ -->
+  <!-- Atlético work -->
   <section class="section" id="work">
     <div class="wrap">
       <div class="section-head">
         <p class="kicker">Atlético Clube de Portugal · 2024–present</p>
-        <h2>Building a club’s data function</h2>
-        <p>Atlético play in Liga 3, Portugal’s third tier. Data is thinner and vendor coverage is patchy, so
-          when the club needed something that didn’t exist, I built it. Player names and internal rankings
-          are left out of these write-ups; the methods are not.</p>
+        <h2>My work at Atlético</h2>
+        <p>Atlético play in Liga 3, the third tier in Portugal. There isn't much vendor coverage at this level, so a lot of what we needed I had to build. I've left out player names and our internal rankings, but I go through the methods.</p>
       </div>
 
       <div class="grid">
@@ -98,16 +92,14 @@
           <div>
             <p class="kicker">Possession value · Event data</p>
             <h3>Goal Probability Added (GPA)</h3>
-            <p>A model that values every on-ball action by how much it changes a team’s chance of scoring and
-              conceding. It is in the same family as VAEP, G+ and OBV, but built and validated for the lower
-              Portuguese leagues. We use it for recruitment, player valuation and tactical review.</p>
+            <p>A model that scores every on-ball action by how much it changes a team's chances of scoring and conceding. It's similar to VAEP, G+ or OBV, but I built and tested it on the lower Portuguese leagues. We use it for recruitment, player valuation and tactical analysis.</p>
             <div class="metric">
               <div>4.4M<span>events · 7 league-seasons</span></div>
               <div>1.32M<span>held-out test events,<br>no sign of overfitting</span></div>
               <div>2.4×<span>stronger match-level<br>link to goals than VAEP</span></div>
             </div>
             <ul class="chips"><li class="chip">XGBoost</li><li class="chip">xPass credit split</li><li class="chip">Wyscout API</li><li class="chip">temporal validation</li></ul>
-            <span class="more">Read the case study</span>
+            <span class="more">Read more</span>
           </div>
           <div class="card-figure" aria-hidden="true">
             <svg viewBox="0 0 420 272">
@@ -203,14 +195,12 @@
           <div>
             <p class="kicker">Computer vision · Tracking data</p>
             <h3>Player tracking from match video</h3>
-            <p>Liga 3 has no optical tracking feed, so I’m building one. The pipeline turns ordinary match video into
-              player positions on a real-world pitch, then into physical metrics like top speed, accelerations and
-              distance covered. It’s still in development, with player evaluation and recruitment as the goal.</p>
+            <p>There's no optical tracking feed in Liga 3, so I'm building our own. It takes regular match video, works out where each player is on the pitch, and turns that into top speed, accelerations and distance covered. It's still in development. The goal is to use it for player evaluation and recruitment.</p>
             <div class="metric">
               <div>9 stages<span>detect → track → team →<br>calibrate → metrics</span></div>
             </div>
             <ul class="chips"><li class="chip">YOLOv8</li><li class="chip">ByteTrack</li><li class="chip">OpenCV homography</li><li class="chip">cloud GPUs</li></ul>
-            <span class="more">Read the case study</span>
+            <span class="more">Read more</span>
           </div>
         </a>
 
@@ -218,18 +208,16 @@
         <a class="card third" href="work/recruitment.html">
           <p class="kicker">Recruitment</p>
           <h3>Comparing players across leagues</h3>
-          <p>A cross-league team-strength model, a similar-player search over 50 style and quality features,
-            and a player-value model with conformal fee ranges.</p>
-          <ul class="chips"><li class="chip">Dixon–Coles</li><li class="chip">conformal prediction</li><li class="chip">nearest neighbours</li></ul>
+          <p>A model of team strength across leagues, a similar-player search built on 50 style and quality features, and a player value model that gives a likely fee range.</p>
+          <ul class="chips"><li class="chip">Dixon-Coles</li><li class="chip">conformal prediction</li><li class="chip">nearest neighbors</li></ul>
           <span class="more">Read more</span>
         </a>
 
         <!-- Platform -->
         <a class="card third" href="work/data-platform.html">
           <p class="kicker">Data platform</p>
-          <h3>The club’s data portal</h3>
-          <p>An automated pipeline and internal web app that let every decision-maker at the club see data and
-            visuals without going through me. It refreshes after every round and exports PDF reports. Live walkthroughs by request.</p>
+          <h3>The club's data portal</h3>
+          <p>An internal web app where the people making decisions at the club can look up data and visuals without having to ask me. It updates after every round and exports PDF reports. I can walk you through it on a call.</p>
           <ul class="chips"><li class="chip">Streamlit</li><li class="chip">GitHub Actions</li><li class="chip">DuckDB</li></ul>
           <span class="more">Read more</span>
         </a>
@@ -238,8 +226,7 @@
         <a class="card third" href="work/set-pieces.html">
           <p class="kicker">Tactical analysis</p>
           <h3>A set-piece playbook for coaches</h3>
-          <p>I tested the elite game’s set-piece playbook against 270,000+ corners, free kicks and throw-ins from
-            our leagues, and turned the results into six prescriptions for the coaching staff.</p>
+          <p>I took the set-piece ideas top teams use and checked what I could against 270,000+ corners, free kicks and throw-ins from our leagues. It came down to six recommendations for the coaching staff.</p>
           <ul class="chips"><li class="chip">xG</li><li class="chip">coach-facing</li><li class="chip">54-slide deck</li></ul>
           <span class="more">Read more</span>
         </a>
@@ -248,28 +235,26 @@
     </div>
   </section>
 
-  <!-- ============ RESEARCH ============ -->
+  <!-- Research -->
   <section class="section" id="research">
     <div class="wrap">
       <div class="section-head">
         <p class="kicker">Research</p>
-        <h2>Valuing what defenders do off the ball</h2>
+        <h2>What defenders do away from the ball</h2>
       </div>
       <div class="grid">
         <a class="card wide" href="work/off-ball-defending.html">
           <div>
             <p class="kicker">American Soccer Insights Summit · 2025</p>
             <h3>Off-Ball Defending Value</h3>
-            <p>Event data barely sees defending against runs. Using raw 10&nbsp;fps tracking data from the NWSL and WSL,
-              I gave each attacking run to the defender responsible for it, then measured how often those runs
-              were found, completed and turned into threat. I was selected to present the work at ASIS 2025.</p>
+            <p>Event data misses most of what a defender does against off-ball runs. I used raw 10&nbsp;fps tracking data from the NWSL and WSL, matched each run to the defender responsible for it, and looked at how often those runs were targeted, how often they were completed and how much threat they created. I was selected to present it at ASIS 2025.</p>
             <div class="metric">
               <div>17,684<span>off-ball runs</span></div>
               <div>264<span>matches</span></div>
               <div>143<span>defenders profiled</span></div>
             </div>
             <ul class="chips"><li class="chip">SkillCorner tracking</li><li class="chip">feature engineering</li><li class="chip">xThreat</li></ul>
-            <span class="more">Read the case study</span>
+            <span class="more">Read more</span>
           </div>
           <div class="card-figure" aria-hidden="true">
             <svg viewBox="0 0 420 272">
@@ -310,58 +295,50 @@
     </div>
   </section>
 
-  <!-- ============ PROJECTS & CONSULTING ============ -->
+  <!-- Projects & consulting -->
   <section class="section" id="projects">
     <div class="wrap">
       <div class="section-head">
         <p class="kicker">Projects &amp; consulting</p>
         <h2>Outside the club</h2>
-        <p>Earlier modelling projects and consulting work, in football and beyond.</p>
+        <p>Earlier modeling projects and consulting work, some of it outside soccer.</p>
       </div>
       <div class="rows">
         <div class="row">
           <div class="when">2024 · GitHub</div>
-          <div><h3>Soccer outcome predictor</h3><p>A calibrated ensemble of XGBoost, random forest and linear models on FBref, ClubElo and football-data.co.uk features. ROC AUC 0.71, log loss 0.91.</p></div>
+          <div><h3>Soccer outcome predictor</h3><p>A calibrated ensemble of XGBoost, random forest and linear models that predicts match results, using data from FBref, ClubElo and football-data.co.uk. ROC AUC 0.71, log loss 0.91.</p></div>
           <a class="link" href="https://github.com/LMK08/Soccer-Outcome-Predictor" rel="noopener">Repo ↗</a>
         </div>
         <div class="row">
           <div class="when">2023 · GitHub</div>
-          <div><h3>Expected goals model</h3><p>A logistic-regression xG model on 3,348 StatsBomb open-data shots, with shot maps and goal-probability surfaces.</p></div>
+          <div><h3>Expected goals model</h3><p>A logistic regression xG model built on 3,348 shots from StatsBomb's open data, with shot maps and goal probability surfaces.</p></div>
           <a class="link" href="https://github.com/LMK08/xG_Project" rel="noopener">Repo ↗</a>
         </div>
         <div class="row">
           <div class="when">2022–24 · Consulting</div>
-          <div><h3>College tennis analytics</h3><p>Scraping, an ETL pipeline and a database for a college tennis team, with models to find each player’s weaknesses and strengths.</p></div>
+          <div><h3>College tennis analytics</h3><p>I built the scraping, ETL pipeline and database for a college tennis team, along with models to find each player's strengths and weaknesses.</p></div>
         </div>
         <div class="row">
           <div class="when">Consulting</div>
-          <div><h3>Investor research for a French third-tier club</h3><p>A report on the club’s history, politics, economics and likely fan reaction to new owners, plus a model of wage bill against league position to price promotion.</p></div>
+          <div><h3>Investor research for a French third-tier club</h3><p>A report on the club's history, politics and economics, and how fans might react to new owners. I also modeled wage bill against league position to estimate what promotion would cost.</p></div>
           <span></span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ ABOUT ============ -->
+  <!-- About -->
   <section class="section" id="about">
     <div class="wrap">
       <div class="section-head">
-        <p class="kicker">About</p>
-        <h2>From the pitch to the data room</h2>
+        <p class="kicker">Background</p>
+        <h2>About me</h2>
       </div>
       <div class="about">
         <div class="prose">
-          <p>I’m a soccer data scientist from Brooklyn. Since March 2024 I’ve been Head of Data at Atlético Clube
-            de Portugal in Lisbon. I was the club’s first data hire, so I own the roadmap, build the tools and
-            take the analysis straight to the people making decisions.</p>
-          <p>The third tier shapes how I work. No vendor hands you tracking data or a value model tuned to your league, so
-            I’ve had to be an engineer, a modeller and a translator all at once. I check my models hard, because a bad
-            number can end up in a signing.</p>
-          <p>I came to analytics from the pitch. I captained the men’s soccer team at Wesleyan, where I studied
-            American Government, and spent the 2020 election organising voters in Nevada. After graduating I taught
-            English in Seville, then retrained in data science at Flatiron School. The playing background is
-            why coaches and scouts take my work seriously. The organising and teaching are why I can explain
-            a model to someone who’ll never read the code.</p>
+          <p>I'm a soccer data scientist from Brooklyn, and I've been Head of Data at Atlético Clube de Portugal in Lisbon since March 2024. I was the first data person the club hired, so I decide what gets built, I build it, and I take the analysis to the decision-makers myself.</p>
+          <p>Working in the third tier means doing a bit of everything. Tracking providers don't cover our league and the public value models aren't fitted to it, so I do the engineering and the modeling, and then I explain it to people who don't work with data. I also check my models a lot, because a bad number could end up in a signing.</p>
+          <p>I got into analytics through playing. I captained the men's soccer team at Wesleyan, where I studied American Government, and spent the 2020 election organizing voters in Nevada. After graduating I taught English in Seville, then retrained in data science at Flatiron School. Having played helps when I'm talking to coaches and scouts, and the organizing and teaching helped me learn how to explain a model to someone who'll never read the code.</p>
         </div>
         <div class="facts">
           <dl>
@@ -376,7 +353,7 @@
               <strong>Wesleyan University</strong>, BA American Government, 2021<br>
               <strong>Universidad Carlos III de Madrid</strong>, study abroad, 2020</dd>
             <dt>Playing</dt>
-            <dd>Captain, Wesleyan Men’s Varsity Soccer · NESCAC All-Sportsmanship Team 2020, 2021</dd>
+            <dd>Captain, Wesleyan Men's Varsity Soccer · NESCAC All-Sportsmanship Team 2020, 2021</dd>
           </dl>
         </div>
       </div>
@@ -386,7 +363,7 @@
         <li>
           <div class="when">2024 – now</div>
           <div><div class="what">Head of Data</div><div class="where">Atlético Clube de Portugal · Lisbon</div>
-            <div class="note">Possession-value model, team and league strength, data pipeline, club data portal, and computer-vision tracking (in development). Works with the Sporting Director and Head Scout on recruitment.</div></div>
+            <div class="note">Possession value model, team and league strength, data pipeline, club data portal, and computer vision tracking (in development). I work with the Sporting Director and Head Scout on recruitment.</div></div>
         </li>
         <li>
           <div class="when">2022 – now</div>
@@ -404,18 +381,18 @@
         <li>
           <div class="when">2020</div>
           <div><div class="what">Field Organizer</div><div class="where">Nevada Democratic Party · Henderson</div>
-            <div class="note">Lead organiser of the winning team: voter turnout up 25% in-region, 170 volunteers recruited and trained.</div></div>
+            <div class="note">Lead organizer of the winning team. Voter turnout went up 25% in my region, and I recruited and trained 170 volunteers.</div></div>
         </li>
       </ol>
     </div>
   </section>
 
-  <!-- ============ CONTACT ============ -->
+  <!-- Contact -->
   <section class="contact" id="contact">
     <div class="wrap">
       <p class="kicker">Contact</p>
-      <h2>Building a data function, or making one better? Let’s talk.</h2>
-      <p>The fastest way to reach me is email. I’m happy to walk through any of this work in more detail.</p>
+      <h2>Get in touch</h2>
+      <p>Email is the best way to reach me. I'm happy to go through any of this in more detail.</p>
       <div class="hero-actions">
         <a class="btn primary" href="mailto:lucaskimball98@gmail.com">lucaskimball98@gmail.com</a>
         <a class="btn" href="https://www.linkedin.com/in/lucas-kimball-/" rel="noopener">LinkedIn</a>

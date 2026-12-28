@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Off-Ball Defending Value — Lucas Kimball</title>
-  <meta name="description" content="A tracking-data model of how well defenders neutralise off-ball runs. Selected for the 2025 American Soccer Insights Summit.">
+  <title>Off-Ball Defending Value | Lucas Kimball</title>
+  <meta name="description" content="A tracking data model of how well defenders deal with off-ball runs. Selected for the 2025 American Soccer Insights Summit.">
   <link rel="canonical" href="https://lmk08.github.io/work/off-ball-defending.html">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://lmk08.github.io/work/off-ball-defending.html">
-  <meta property="og:title" content="Off-Ball Defending Value — Lucas Kimball">
-  <meta property="og:description" content="A tracking-data model of how well defenders neutralise off-ball runs. Selected for the 2025 American Soccer Insights Summit.">
+  <meta property="og:title" content="Off-Ball Defending Value | Lucas Kimball">
+  <meta property="og:description" content="A tracking data model of how well defenders deal with off-ball runs. Selected for the 2025 American Soccer Insights Summit.">
   <meta property="og:image" content="https://lmk08.github.io/assets/img/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -41,11 +41,9 @@
       <a class="back" href="../index.html#research">← All work</a>
       <p class="kicker">Research · American Soccer Insights Summit 2025</p>
       <h1>Off-Ball Defending Value</h1>
-      <p class="lede">Defensive stats count what happens near the ball: tackles, interceptions, duels. This
-        project measures something event data can’t see, which is how well a defender handles the runner they’re
-        responsible for.</p>
+      <p class="lede">Most defensive stats count things that happen near the ball, like tackles, interceptions and duels. I wanted to measure how well a defender deals with the runner they're responsible for, which event data doesn't show.</p>
       <dl class="cs-meta">
-        <div><dt>Role</dt><dd>Built the model · selected to present at ASIS 2025</dd></div>
+        <div><dt>Role</dt><dd>I built the model · selected to present at ASIS 2025</dd></div>
         <div><dt>Data</dt><dd>SkillCorner tracking (10 fps) + event data, NWSL &amp; WSL</dd></div>
         <div><dt>Scale</dt><dd>17,684 runs · 264 matches · 2 seasons</dd></div>
         <div><dt>Stack</dt><dd>Python, pandas, NumPy, parallel processing</dd></div>
@@ -65,48 +63,33 @@
 
     <article class="article">
       <h2 id="problem">The problem</h2>
-      <p>Picture a centre-back who tracks a run so well that the pass is never played. In event data that
-        moment doesn’t exist: no tackle, no interception, nothing to count. The best off-ball defending is
-        invisible by design, so defenders who are good at it get undervalued by the usual stats.</p>
-      <p>Tracking data changes that. With every player’s position ten times a second, and with each off-ball run
-        tagged by type, you can ask a better question: <strong>of the runs a defender was responsible for, how
-        often were they found, and how dangerous were they?</strong></p>
+      <p>Say a center back tracks a run so well that the pass never gets played. In event data, nothing happened. There's no tackle or interception to count, so defenders who are good at this get undervalued by the usual stats.</p>
+      <p>With tracking data you have every player's position ten times a second, and each off-ball run is tagged by type. So you can take <strong>the runs a defender was responsible for and look at how often they were found and how dangerous they were</strong>.</p>
 
-      <h2 id="responsibility">Step one: who was responsible?</h2>
-      <p>Tracking data doesn’t say which defender should have picked up a runner, so the key piece of the project
-        was an engineered <strong>responsibility</strong> feature.</p>
+      <h2 id="responsibility">Working out who was responsible</h2>
+      <p>Tracking data doesn't tell you which defender should have picked up a runner, so the key part of the project was engineering a <strong>responsibility</strong> feature.</p>
       <ol class="steps">
-        <li><strong>Align the run with the tracking frames</strong>Each run comes with a start and end frame. I
-          pulled the positions of every opposition defender for every frame in that window.</li>
-        <li><strong>Average the distance over the whole run</strong>For each defender I computed the mean
-          distance to the runner across the run, not just at the start or end. Snapshot distances flip back
-          and forth when paths cross; the average is much steadier.</li>
-        <li><strong>Assign the run to the closest defender on average</strong>That defender owns the run and
-          its outcome. I ran this across every match in parallel, then joined the result to the event data.</li>
+        <li><strong>Line up the run with the tracking frames</strong>Each run comes with a start and end frame. I pulled the position of every defender on the other team for every frame in between.</li>
+        <li><strong>Average the distance over the whole run</strong>For each defender I took the average distance to the runner over the full run. If you only use the start or the end, the answer flips back and forth when paths cross. The average is a lot steadier.</li>
+        <li><strong>Give the run to the closest defender on average</strong>That defender is responsible for the run and what comes of it. I ran this on every match in parallel and joined it to the event data.</li>
       </ol>
       <div class="callout">
-        <p class="kicker">Why it matters</p>
-        <p>Once a run has an owner, every outcome (targeted, received, led to a shot, xThreat) becomes something
-          you can credit to, or charge against, a single defender.</p>
+        <p class="kicker">What this gets you</p>
+        <p>Once a run belongs to a defender, everything that happens on it (targeted, received, led to a shot, xThreat) can be credited to or charged against that one player.</p>
       </div>
 
-      <h2 id="metrics">Step two: what counts as defending it well?</h2>
-      <p>For each defender I aggregated the runs they were responsible for and normalised everything per run, so
-        a busy defender isn’t penalised just for facing more traffic:</p>
+      <h2 id="metrics">Measuring how well they did</h2>
+      <p>I added up the runs each defender was responsible for and worked everything out per run, so a busy defender doesn't look worse just for facing more of them:</p>
       <ul>
-        <li><strong>Target rate</strong>: share of their runs that the ball carrier tried to find.</li>
-        <li><strong>Completion rate</strong>: share of their runs where the runner actually received the ball, and how often in space.</li>
-        <li><strong>Average xThreat</strong>: how dangerous the runs they allowed were.</li>
-        <li><strong>Led to a shot or goal</strong>: the outcome end of the chain.</li>
+        <li><strong>Target rate</strong>: the share of their runs that the player on the ball tried to find</li>
+        <li><strong>Completion rate</strong>: the share where the runner actually received the ball, and how often that was in space</li>
+        <li><strong>Average xThreat</strong>: how dangerous the runs they allowed were</li>
+        <li><strong>Led to a shot or goal</strong>: how often a run ended in one</li>
       </ul>
-      <p>For the defender profiles I focused on the five run types that attack the space around a back line:
-        runs ahead of the ball, in behind, overlaps, underlaps and cross-receiver runs. I excluded phases where
-        the defending team was sitting in a low block.</p>
+      <p>For the defender profiles I stuck to the five types of run that attack the space around a back line: ahead of the ball, in behind, overlaps, underlaps and cross-receiver runs. I left out phases where the defending team was in a low block.</p>
 
-      <h2 id="findings">What the data shows</h2>
-      <p>First, not all runs are equal. The most common run, running ahead of the ball, carries less than
-        half the threat of a run in behind and about a fifth of the threat of a cross-receiver run.
-        So a raw count of runs a defender faced tells you very little; the mix of runs matters.</p>
+      <h2 id="findings">What I found</h2>
+      <p>Some runs are a lot more dangerous than others. The most common one, running ahead of the ball, carries less than half the threat of a run in behind and about a fifth of the threat of a cross-receiver run. So counting the runs a defender faced doesn't tell you much unless you know what kind they were.</p>
 
       <figure class="figure">
         <div class="frame">
@@ -158,14 +141,10 @@
 </svg>
 <!--/CHART:run_types-->
         </div>
-        <figcaption><b>Figure 1.</b> Every run matched to a responsible defender (n = 17,684), grouped by run type.
-          The most common run is far from the most dangerous.</figcaption>
+        <figcaption><b>Figure 1.</b> Every run matched to a responsible defender (n = 17,684), grouped by run type. The most common run is far from the most dangerous.</figcaption>
       </figure>
 
-      <p>Second, defenders differ, but the numbers are noisy. Among the 143 defenders who were responsible for at least 50 runs, the share
-        of runs that got targeted ranges from roughly 23% to 52%. Average threat conceded per run varies threefold. Those
-        differences are larger than chance alone would produce, but much of the spread is sample size, so I’d use this to
-        decide who to watch on video, not to rank players.</p>
+      <p>There are differences between defenders, but the numbers are noisy. 143 defenders were responsible for at least 50 runs. The share of their runs that got targeted goes from roughly 23% to 52%, and the average threat they conceded per run varies threefold. That's more than you'd get from chance alone, but a lot of the spread is sample size. I'd use it to decide who to watch on video. I wouldn't rank players with it.</p>
 
       <figure class="figure">
         <div class="frame">
@@ -338,36 +317,28 @@
 <circle class="d-warn" cx="221.8" cy="169.4" r="4" opacity="0.8"/>
 <rect class="d-surface" x="460" y="296" width="196" height="44" rx="4" opacity=".92"/>
 <circle class="d-accent" cx="470" cy="310" r="4.5"/>
-<text class="d-text" x="480" y="314">Centre-backs (69)</text>
+<text class="d-text" x="480" y="314">Center backs (69)</text>
 <circle class="d-warn" cx="470" cy="328" r="4.5"/>
-<text class="d-text" x="480" y="332">Full-backs & wing-backs (74)</text>
+<text class="d-text" x="480" y="332">Fullbacks & wingbacks (74)</text>
 </svg>
 <!--/CHART:defenders-->
         </div>
-        <figcaption><b>Figure 2.</b> Each dot is a defender (unlabelled here), measured on every run type and phase of play. Dashed lines mark the medians. Bottom-left is where you want to be:
-          the runs they own are rarely found and carry less threat.</figcaption>
+        <figcaption><b>Figure 2.</b> Each dot is a defender (not named here), measured on every run type and phase of play. The dashed lines are the medians. Bottom left is where you want to be, with runs that are rarely found and don't carry much threat.</figcaption>
       </figure>
 
-      <p>For the talk I turned this into per-player profiles. Each one shows a defender’s threat distribution by
-        run type against league percentiles, so a scout can see whether someone struggles with runs in behind
-        and copes fine with overlaps, or the reverse.</p>
+      <p>For the talk I turned this into player profiles. Each one shows a defender's threat by run type against league percentiles, so a scout can see if someone struggles with runs in behind but is fine with overlaps, or the other way around.</p>
 
       <h2 id="limits">Limits and next steps</h2>
       <ul>
-        <li><strong>Reliability.</strong> With about 100 runs per defender, the ratings are only partly repeatable. Between
-          random halves of a defender’s matches, average threat correlates at 0.45 overall but only 0.13 among centre-backs
-          and 0.25 among full-backs. Target rate manages 0.17. More matches would help.</li>
-        <li><strong>Zonal handoffs.</strong> Closest-on-average is a good default, but in a zonal system a run can
-          rightly pass from one defender to another. Splitting responsibility into time segments would handle that.</li>
-        <li><strong>Deterrence.</strong> A defender whose positioning stops a run from ever starting gets no
-          credit. You’d need a model of runs that <em>could</em> have happened to measure it.</li>
-        <li><strong>Expected baselines.</strong> The next step is a model of how likely each run is to be found given its
-          geometry, so defenders are judged against what was expected rather than against the raw average.</li>
+        <li>The ratings are only partly repeatable, with about 100 runs per defender. Between random halves of a defender's matches, average threat correlates at 0.45 overall but only 0.13 for center backs and 0.25 for fullbacks. Target rate is 0.17. More matches would help.</li>
+        <li>Closest on average is a good default, but in a zonal system a defender can correctly pass a run on to someone else. Splitting responsibility into time segments would handle that.</li>
+        <li>If a defender's positioning stops a run from ever starting, they get no credit. To measure that you'd need a model of the runs that <em>could</em> have happened.</li>
+        <li>The next step is a model of how likely each run is to be found based on its geometry. Then defenders get compared to what was expected instead of the raw average.</li>
       </ul>
 
       <div class="next">
         <a href="../index.html#research"><span class="k">Back</span><span class="t">All work</span></a>
-        <a href="gpa.html" style="text-align:right"><span class="k">Next case study</span><span class="t">Goal Probability Added →</span></a>
+        <a href="gpa.html" style="text-align:right"><span class="k">Next</span><span class="t">Goal Probability Added →</span></a>
       </div>
     </article>
   </div>

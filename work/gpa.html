@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Goal Probability Added — Lucas Kimball</title>
-  <meta name="description" content="A possession-value model for the Portuguese lower leagues: 4.4M events, 14 rating categories, validated on held-out seasons.">
+  <title>Goal Probability Added | Lucas Kimball</title>
+  <meta name="description" content="A possession value model for the lower Portuguese leagues, built on 4.4M events and tested on seasons it never saw in training.">
   <link rel="canonical" href="https://lmk08.github.io/work/gpa.html">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://lmk08.github.io/work/gpa.html">
-  <meta property="og:title" content="Goal Probability Added — Lucas Kimball">
-  <meta property="og:description" content="A possession-value model for the Portuguese lower leagues: 4.4M events, 14 rating categories, validated on held-out seasons.">
+  <meta property="og:title" content="Goal Probability Added | Lucas Kimball">
+  <meta property="og:description" content="A possession value model for the lower Portuguese leagues, built on 4.4M events and tested on seasons it never saw in training.">
   <meta property="og:image" content="https://lmk08.github.io/assets/img/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -41,10 +41,9 @@
       <a class="back" href="../index.html#work">← All work</a>
       <p class="kicker">Atlético CP · Possession value</p>
       <h1>Goal Probability Added</h1>
-      <p class="lede">A possession-value model built for the Portuguese lower leagues. It puts every pass, carry,
-        shot, tackle and save on one scale: how much that action changed the chance of scoring and of conceding.</p>
+      <p class="lede">A possession value model I built for the lower Portuguese leagues. It scores every pass, carry, shot, tackle and save by how much it changed the team's chances of scoring and conceding.</p>
       <dl class="cs-meta">
-        <div><dt>Role</dt><dd>Designed, built and validated end to end</dd></div>
+        <div><dt>Role</dt><dd>I designed, built and tested it</dd></div>
         <div><dt>Data</dt><dd>Wyscout events · Liga 3 &amp; Campeonato de Portugal · 7 league-seasons</dd></div>
         <div><dt>Scale</dt><dd>4.4M events · 14 rating categories</dd></div>
         <div><dt>Stack</dt><dd>Python, XGBoost, Optuna, pandas, Parquet</dd></div>
@@ -55,44 +54,30 @@
   <div class="wrap cs-body">
     <nav class="toc" aria-label="On this page">
       <p>On this page</p>
-      <a href="#why">Why build one</a>
+      <a href="#why">Why I built it</a>
       <a href="#how">How it works</a>
       <a href="#credit">Splitting credit</a>
       <a href="#validation">Validation</a>
-      <a href="#use">How it’s used</a>
-      <a href="#limits">Known limits</a>
+      <a href="#use">How we use it</a>
+      <a href="#limits">Where it falls short</a>
     </nav>
 
     <article class="article">
-      <h2 id="why">Why build one</h2>
-      <p>Goals and assists describe a tiny fraction of what a player does. The club needed one currency for
-        contribution that works for a centre-back, a winger and a goalkeeper alike, and that we could use in
-        recruitment, valuation and match review.</p>
-      <p>Public value models don’t cover the Portuguese third and fourth tiers, and models fitted on top-flight
-        football don’t transfer cleanly to a league with different tempo, pitches and data quality. So I built
-        one on our own data, in the tradition of VAEP, American Soccer Analysis’s G+ and StatsBomb’s OBV, and
-        documented every design choice against the literature.</p>
+      <h2 id="why">Why I built it</h2>
+      <p>Goals and assists only cover a tiny part of what a player does. We needed one measure that works for a center back, a winger and a goalkeeper, and that we could use for recruitment, valuation and match review.</p>
+      <p>The public value models don't cover the third and fourth tiers in Portugal. Models fitted on top-flight soccer don't carry over well either, since the tempo, the pitches and the data quality are all different. So I built one on our own data. It follows the same ideas as VAEP, American Soccer Analysis's G+ and StatsBomb's OBV, and I documented each design choice against the published research.</p>
 
       <h2 id="how">How it works</h2>
       <ol class="steps">
-        <li><strong>Two probability models</strong>Gradient-boosted models (XGBoost) estimate, from the game state
-          at each action, the probability that the acting team <em>scores</em> and the probability it
-          <em>concedes</em> within the next 10 actions. Features cover location, action type, recent actions and context.</li>
-        <li><strong>Value = change in danger</strong>An action’s value is the change in P(score) minus the change in
-          P(concede). Sum a player’s actions over a season, scale to per-90 minutes, and every position lands on the same scale.</li>
-        <li><strong>Train on xG, not goals</strong>Targets are built from the xG of shots in the window,
-          P = 1 − ∏(1 − xG<sub>i</sub>), rather than whether a goal went in. Goals are too rare at this level to learn from directly, and published research on these models reports more reliable ratings with xG targets.</li>
-        <li><strong>Shots valued by chance quality</strong>A shot is worth its xG minus the scoring probability
-          that already existed before it, so a player is credited for the chance rather than the finish.</li>
-        <li><strong>Dedicated goalkeeper models</strong>Shot-stopping (post-shot xG minus goals conceded) and handling
-          (expected minus actual rebound danger) are valued separately, so keepers aren’t penalised just for being near shots.</li>
+        <li><strong>Two probability models</strong>For each action, two XGBoost models look at the game state and estimate the probability that the team making the action <em>scores</em> and the probability it <em>concedes</em> in the next 10 actions. The features are location, action type, recent actions and context.</li>
+        <li><strong>Turning that into a value</strong>An action is worth the change in P(score) minus the change in P(concede). Add up a player's actions over a season, convert to per 90 minutes, and every position is on the same scale.</li>
+        <li><strong>Training on xG</strong>The targets come from the xG of the shots in that window, P = 1 − ∏(1 − xG<sub>i</sub>), instead of whether a goal was scored. There aren't enough goals at this level to learn from directly, and published research on these models reports more reliable ratings with xG targets.</li>
+        <li><strong>Valuing shots</strong>A shot is worth its xG minus the scoring probability that was already there before it. So a player gets credit for the chance, whether or not it goes in.</li>
+        <li><strong>Separate goalkeeper models</strong>Shot-stopping (post-shot xG minus goals conceded) and handling (expected minus actual rebound danger) are valued on their own, so keepers don't lose value just for being near shots.</li>
       </ol>
 
       <h2 id="credit">Splitting credit between passer and receiver</h2>
-      <p>Who deserves the credit for a pass? A fixed 50/50 split ignores difficulty. GPA uses a separate
-        expected-pass (xPass) model and splits each completed pass’s value by how hard it was. The passer earns
-        <span class="mono">xPass × V</span> and the receiver earns <span class="mono">(1 − xPass) × V</span>.
-        Routine passes go to the passer; difficult ones reward the player who got into the right space.</p>
+      <p>It's not obvious who should get the credit for a pass, and splitting it 50/50 ignores how hard the pass was. I used a separate expected pass (xPass) model and split the value of each completed pass by its difficulty. The passer gets <span class="mono">xPass × V</span> and the receiver gets <span class="mono">(1 − xPass) × V</span>. On an easy pass most of the value goes to the passer. On a hard one, more of it goes to the player who got into the right space.</p>
 
       <figure class="figure">
         <div class="frame">
@@ -114,26 +99,22 @@
             <text class="d-label" x="0" y="214">Receiver credit accumulates into Receiving Value.</text>
           </svg>
         </div>
-        <figcaption><b>Figure 1.</b> The same rule applied to two passes. The receiver’s share accumulates into a
-          <b>Receiving Value</b> rating, whose strongest correlate is touches in the penalty area (r = 0.85).</figcaption>
+        <figcaption><b>Figure 1.</b> The same rule on two different passes. The receiver's share adds up to a <b>Receiving Value</b> rating, and the stat that rating correlates with most is touches in the penalty area (r = 0.85).</figcaption>
       </figure>
 
       <h2 id="validation">Validation</h2>
-      <p>A rating only matters if it’s stable, calibrated and tied to winning. I used a strict temporal split
-        (train 2021/22–2023/24, validate 2024/25, test 2025/26) so the model never sees the future, and tested it at
-        three levels.</p>
+      <p>I split the data by season (trained on 2021/22–2023/24, validated on 2024/25, tested on 2025/26) so the model never sees the future. Then I checked three things.</p>
 
-      <h3>1 · It generalises</h3>
+      <h3>1. New data</h3>
       <div class="numbers">
         <div><div class="n">1.32M</div><div class="l">held-out test events</div></div>
-        <div><div class="n">1.03</div><div class="l">test / train log-loss ratio: no sign of overfitting</div></div>
+        <div><div class="n">1.03</div><div class="l">test / train log loss ratio, so no sign of overfitting</div></div>
         <div><div class="n">0.0013</div><div class="l">worst calibration gap across deciles</div></div>
-        <div><div class="n">3.7%</div><div class="l">log-loss gap between tiers: one model serves both leagues</div></div>
+        <div><div class="n">3.7%</div><div class="l">log loss gap between the two tiers, so one model covers both leagues</div></div>
       </div>
 
-      <h3>2 · It tracks results</h3>
-      <p>A good value model should agree with the scoreboard over a match. A standard VAEP formulation on the same data
-        barely did. Changing how shots are valued fixed it:</p>
+      <h3>2. Match results</h3>
+      <p>Over a match, a good value model should roughly agree with the scoreboard. A standard VAEP setup on the same data barely did. Changing how shots are valued made a big difference.</p>
       <figure class="figure">
         <div class="frame">
           <svg viewBox="0 0 680 196" role="img" aria-label="Match-level validation: standard VAEP versus GPA" aria-describedby="mv-d">
@@ -156,56 +137,45 @@
             <line class="d-stroke" x1="160" x2="160" y1="26" y2="188" stroke-width="1"/>
           </svg>
         </div>
-        <figcaption><b>Figure 2.</b> Pearson correlations at match level across all seven league-seasons, training seasons included. On the held-out 2025/26 season alone, GPA reaches 0.44 on both. Valuing shots by chance quality
-          gave a 2.4× stronger link to goals scored and flipped the goal-difference relationship from noise to signal.</figcaption>
+        <figcaption><b>Figure 2.</b> Match-level Pearson correlations across all seven league-seasons, including the training seasons. On the held-out 2025/26 season alone, GPA gets to 0.44 on both. Valuing shots by chance quality made the link to goals scored 2.4× stronger, and the link to goal difference went from basically nothing to a real one.</figcaption>
       </figure>
 
-      <h3>3 · It measures players, not positions</h3>
-      <p>Reliability numbers can flatter. Pooled across all positions, Receiving Value looks extremely stable,
-        but mostly because centre-backs always score near zero and strikers always score high. That’s position type
-        predicting position type. So I judge each category <strong>within position</strong>, where the numbers are
-        smaller and honest:</p>
+      <h3>3. Players vs. positions</h3>
+      <p>Reliability numbers can be misleading. With every position pooled together, Receiving Value looks extremely stable, but that's mostly because center backs always score near zero and strikers always score high. So I check each category <strong>within position</strong>. The numbers are lower that way, but they tell you something about the player.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Check</th><th>Result</th><th>What it tells us</th></tr></thead>
           <tbody>
-            <tr><td>Passing Value, split-half, within position</td><td class="num">0.40–0.62</td><td>The most trustworthy category for every outfield group.</td></tr>
-            <tr><td>Receiving Value, split-half, within position</td><td class="num">0.20–0.32</td><td>A weaker signal for forwards, midfielders and full-backs; noise for centre-backs (−0.08).</td></tr>
-            <tr><td>Shooting Value vs xG</td><td class="num">r = 0.94</td><td>Credits chance quality, as intended.</td></tr>
-            <tr><td>Receiving Value vs box touches</td><td class="num">r = 0.85</td><td>Captures getting into dangerous areas.</td></tr>
-            <tr><td>Interrupting Value, year over year</td><td class="num">r &lt; 0.1</td><td>Not stable, so we don’t use it to judge defenders (see below).</td></tr>
+            <tr><td>Passing Value, split-half, within position</td><td class="num">0.40–0.62</td><td>The one I trust most, for every outfield group.</td></tr>
+            <tr><td>Receiving Value, split-half, within position</td><td class="num">0.20–0.32</td><td>Weaker for forwards, midfielders and fullbacks. Just noise for center backs (−0.08).</td></tr>
+            <tr><td>Shooting Value vs xG</td><td class="num">r = 0.94</td><td>It's crediting chance quality, which is what I wanted.</td></tr>
+            <tr><td>Receiving Value vs box touches</td><td class="num">r = 0.85</td><td>It picks up players who get into dangerous areas.</td></tr>
+            <tr><td>Interrupting Value, year over year</td><td class="num">r &lt; 0.1</td><td>Not stable, so we don't use it to judge defenders (more on this below).</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Split-half figures are from a single held-out season (Campeonato 2025/26), measured in April 2026: the same players’ ratings in the
-        first and second halves of the season.</p>
+      <p>The split-half figures come from one held-out season (Campeonato 2025/26), measured in April 2026. They compare the same players' ratings in the first and second halves of that season.</p>
 
-      <h2 id="use">How it’s used</h2>
+      <h2 id="use">How we use it</h2>
       <ul>
-        <li><strong>Recruitment:</strong> per-90 ratings by category feed shortlists and the similar-player search.</li>
-        <li><strong>Valuation:</strong> GPA quality metrics are inputs to the club’s player-value model.</li>
-        <li><strong>Match review:</strong> action values appear in post-match reports and the club data portal.</li>
-        <li><strong>Automation:</strong> the whole pipeline (normalise → value → xPass → ratings → export) reruns
-          automatically after each round of fixtures.</li>
+        <li>Per-90 ratings by category feed our shortlists and the similar-player search.</li>
+        <li>The quality metrics go into the club's player value model.</li>
+        <li>Action values show up in post-match reports and the data portal.</li>
+        <li>The whole pipeline (normalize → value → xPass → ratings → export) reruns on its own after each round.</li>
       </ul>
 
-      <h2 id="limits">Known limits, stated up front</h2>
-      <p>These are written up alongside the ratings, because knowing when not to trust a number matters as much as
-        the number.</p>
+      <h2 id="limits">Where it falls short</h2>
+      <p>I keep these written up next to the ratings so people know when not to trust a number.</p>
       <ul>
-        <li><strong>Defending is the weak spot.</strong> Interrupting Value barely correlates with itself across seasons
-          (under 0.1), the known hard problem for event-data models. For defenders we lean on classical stats such as
-          interceptions, duels and recoveries.</li>
-        <li><strong>The window is a trade-off.</strong> A shorter 15-second window makes defensive ratings much steadier year over
-          year for central midfielders (+0.37) and full-backs (+0.30), but not centre-backs (+0.02), and it hurts the attacking categories,
-          so it’s parked as a separate model rather than forced into this one.</li>
-        <li><strong>Goalkeeper ratings are noisy</strong> from one season to the next on Liga 3 sample sizes.</li>
-        <li><strong>Edge cases.</strong> Wall passes are scored as hard for the receiver when they aren’t. I haven’t measured how often that happens.</li>
+        <li>Defending is the weak spot. Interrupting Value barely correlates with itself from season to season (under 0.1), which is a known problem with event data models. For defenders we rely more on regular stats like interceptions, duels and recoveries.</li>
+        <li>I also tried a shorter, 15-second window. It made defensive ratings a lot steadier year over year for central midfielders (+0.37) and fullbacks (+0.30), but not for center backs (+0.02), and it hurt the attacking categories, so for now it's parked as a separate model.</li>
+        <li>Goalkeeper ratings are noisy from one season to the next, because the Liga 3 samples are small.</li>
+        <li>Wall passes get scored as hard for the receiver when they aren't. I haven't measured how often that happens.</li>
       </ul>
 
       <div class="next">
         <a href="../index.html#work"><span class="k">Back</span><span class="t">All work</span></a>
-        <a href="tracking.html" style="text-align:right"><span class="k">Next case study</span><span class="t">Player tracking from video →</span></a>
+        <a href="tracking.html" style="text-align:right"><span class="k">Next</span><span class="t">Player tracking from video →</span></a>
       </div>
     </article>
   </div>
