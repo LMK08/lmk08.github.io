@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Recruitment Models | Lucas Kimball</title>
-  <meta name="description" content="Team strength across leagues, a similar-player search and a player value model for a Liga 3 club.">
+  <meta name="description" content="Team strength, similar-player search, role clustering, player projection and a player value model for a Liga 3 club.">
   <link rel="canonical" href="https://lmk08.github.io/work/recruitment.html">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://lmk08.github.io/work/recruitment.html">
   <meta property="og:title" content="Recruitment Models | Lucas Kimball">
-  <meta property="og:description" content="Team strength across leagues, a similar-player search and a player value model for a Liga 3 club.">
+  <meta property="og:description" content="Team strength, similar-player search, role clustering, player projection and a player value model for a Liga 3 club.">
   <meta property="og:image" content="https://lmk08.github.io/assets/img/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -41,11 +41,11 @@
       <a class="back" href="../index.html#work">← All work</a>
       <p class="kicker">Atlético CP · Recruitment</p>
       <h1>Comparing players across leagues</h1>
-      <p class="lede">In recruitment we keep coming back to the same questions. How strong is that team or league compared to ours? Who plays like the player we need? What's a fair fee? These are the models I built to help answer them, with notes on how far I'd trust each one.</p>
+      <p class="lede">In recruitment we keep coming back to the same questions. How strong is that team or league compared to ours? Who plays like the player we need? What role do they play? How will they rate next season? What's a fair fee? These are the models I built to help answer them, with notes on how far I'd trust each one.</p>
       <dl class="cs-meta">
         <div><dt>Users</dt><dd>Sporting Director and Head Scout</dd></div>
         <div><dt>Coverage</dt><dd>Liga 3 &amp; Campeonato in depth · 30+ leagues for scouting</dd></div>
-        <div><dt>Methods</dt><dd>Dixon-Coles, Monte Carlo, nearest neighbors, split-conformal intervals</dd></div>
+        <div><dt>Methods</dt><dd>Dixon-Coles, Monte Carlo, nearest neighbors, NMF, k&#8209;means, ridge regression, split-conformal intervals</dd></div>
         <div><dt>Stack</dt><dd>Python, NumPy/SciPy, scikit-learn, Streamlit</dd></div>
       </dl>
     </div>
@@ -56,6 +56,8 @@
       <p>On this page</p>
       <a href="#strength">Team &amp; league strength</a>
       <a href="#similar">Similar players</a>
+      <a href="#roles">Role clustering</a>
+      <a href="#projection">Player projection</a>
       <a href="#value">Player value</a>
       <a href="#scale">Scouting other leagues</a>
     </nav>
@@ -127,6 +129,15 @@
         <div><div class="n">0.80</div><div class="l">role agreement with neighbors (chance: 0.63)</div></div>
       </div>
       <p>The self-match test checks if the same player in another season shows up among their own closest matches. 37% is a lot better than chance, but it's far from perfect, so we treat the results as a starting point for scouting.</p>
+
+      <h2 id="roles">Role clustering</h2>
+      <p>Two fullbacks can spend a match in very different parts of the pitch, so I group players by where they operate, with and without the ball.</p>
+      <p>For each player in each match, I map their activity across zones of the pitch. <strong>Non-negative matrix factorization</strong> (NMF) breaks those maps down into a smaller set of common patterns, and <strong>k-means</strong> groups similar matches into roles.</p>
+      <p>Every match gets its own role, and a player's season role is the mix of those match roles. If someone splits the year between two jobs, the mix shows both.</p>
+
+      <h2 id="projection">Player projection</h2>
+      <p>A signing is about next season, and a rating only describes the past. The projection model estimates how a player will rate next season from their past ratings, minutes and age.</p>
+      <p>It's a <strong>ridge regression</strong>, a linear model that holds its weights back so it doesn't overreact to noise. I tested it on a later season, against simple baselines. Each projection comes with an <strong>uncertainty band</strong>, so you can see how much room there is around the estimate.</p>
 
       <h2 id="value">Player value</h2>
       <p>The club also needs an idea of what a player is worth. The value model takes the style and GPA quality metrics and adds an age curve, position, reliability based on minutes and a league adjustment. That gets mapped to a projected fee.</p>
