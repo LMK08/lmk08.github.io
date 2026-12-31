@@ -45,7 +45,7 @@
       <dl class="cs-meta">
         <div><dt>Users</dt><dd>Sporting Director and Head Scout</dd></div>
         <div><dt>Coverage</dt><dd>Liga 3 &amp; Campeonato in depth · 30+ leagues for scouting</dd></div>
-        <div><dt>Methods</dt><dd>Dixon-Coles, Monte Carlo, nearest neighbors, NMF, k&#8209;means, ridge regression, split-conformal intervals</dd></div>
+        <div><dt>Methods</dt><dd>Dixon-Coles, Monte Carlo, nearest neighbors, NMF, k&#8209;means, shrinkage with an age curve, split-conformal intervals</dd></div>
         <div><dt>Stack</dt><dd>Python, NumPy/SciPy, scikit-learn, Streamlit</dd></div>
       </dl>
     </div>
@@ -137,7 +137,7 @@
 
       <h2 id="projection">Player projection</h2>
       <p>A signing is about next season, and a rating only describes the past. The projection model estimates how a player will rate next season from their past ratings, minutes and age.</p>
-      <p>It's a <strong>ridge regression</strong>, a linear model that holds its weights back so it doesn't overreact to noise. I tested it on a later season, against simple baselines. Each projection comes with an <strong>uncertainty band</strong>, so you can see how much room there is around the estimate.</p>
+      <p>It starts from the player's <strong>career rating</strong> and pulls it toward a typical level when there are few minutes behind it, using a least-squares fit. Then it adds an <strong>age curve</strong> taken from published research. I tested it on a later season, against simple baselines. Each projection comes with an <strong>uncertainty band</strong>, so you can see how much room there is around the estimate.</p>
 
       <h2 id="value">Player value</h2>
       <p>The club also needs an idea of what a player is worth. The value model takes the style and GPA quality metrics and adds an age curve, position, reliability based on minutes and a league adjustment. That gets mapped to a projected fee.</p>
